@@ -1,6 +1,7 @@
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
@@ -340,5 +341,24 @@ describe('a character in a World', () => {
     expect(result.out).toContain('◆ Trust 20 → 25（她更信任你了一点。）');
     const character = last('ugc/prepare_ugc_preview').character as Json;
     expect(String((character.content as Json).lorebook_id)).toBe(id);
+  });
+});
+
+describe('World binding safety', () => {
+  // The CLI reports version code 2030000, so the servers treat it as a client that understands World
+  // bindings. Updating a work is a full replace on the server: a request without `lorebook_id` (and
+  // its stat overrides and personas) would silently unbind the World. The CLI only creates works
+  // (create, preview prepare), and both always send the binding. If an update path is ever added,
+  // it must read the current binding and send it back unchanged — with a round-trip test — before
+  // this guard is relaxed.
+  it('never calls an endpoint that edits an existing character or group chat', () => {
+    const root = fileURLToPath(new URL('../src', import.meta.url));
+    const files = (readdirSync(root, { recursive: true }) as string[]).filter(
+      (file) => file.endsWith('.ts') && !file.startsWith('mock'),
+    );
+    const edits =
+      /['`](?:npc|ugc|group_chat)\/[a-z_/]*(?:update|edit|modify|save)[a-z_/]*['`]|['`]group_chat\//;
+    const offenders = files.filter((file) => edits.test(readFileSync(join(root, file), 'utf8')));
+    expect(offenders).toEqual([]);
   });
 });
