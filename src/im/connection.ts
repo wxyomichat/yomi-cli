@@ -11,10 +11,12 @@ import {
 import {
   type AsideEvent,
   type ChatLineChanged,
+  type WorldStatChanged,
   ConversationPurpose,
   decodeAsideEvent,
   decodeChatLineChanged,
   decodeStreamEvent,
+  decodeWorldStatChanged,
   type StreamEvent,
   validateStreamEvent,
 } from './thrift.js';
@@ -32,7 +34,8 @@ import {
 export type ImEvent =
   | { kind: 'stream'; event: StreamEvent }
   | { kind: 'aside'; event: AsideEvent }
-  | { kind: 'chatLine'; event: ChatLineChanged };
+  | { kind: 'chatLine'; event: ChatLineChanged }
+  | { kind: 'worldStat'; event: WorldStatChanged };
 
 export type ImListener = (event: ImEvent) => void;
 export type ConnectionState = 'connecting' | 'connected' | 'retrying' | 'stopped';
@@ -292,6 +295,8 @@ export class ImConnection {
         event = { kind: 'aside', event: decodeAsideEvent(packet.payload) };
       else if (packet.businessType === BusinessType.chatLineProgress)
         event = { kind: 'chatLine', event: decodeChatLineChanged(packet.payload) };
+      else if (packet.businessType === BusinessType.worldStatProgress)
+        event = { kind: 'worldStat', event: decodeWorldStatChanged(packet.payload) };
       else return;
     } catch (error) {
       this.lastDropped = error instanceof Error ? error.message : 'invalid payload';
@@ -327,12 +332,12 @@ export type PreviewConnectionOptions = Omit<
   'businessTypes' | 'purpose' | 'maxRetries' | 'watchWake'
 >;
 
-/** The creator's preview chat: its own stream only, 6 tries at most. */
+/** The creator's preview chat: its own stream and World stat pushes only, 6 tries at most. */
 export class PreviewConnection extends ImConnection {
   constructor(options: PreviewConnectionOptions) {
     super({
       ...options,
-      businessTypes: [BusinessType.ugcPreviewStream],
+      businessTypes: [BusinessType.ugcPreviewStream, BusinessType.worldStatProgress],
       purpose: ConversationPurpose.ugcPreview,
       maxRetries: 6,
     });
@@ -341,6 +346,13 @@ export class PreviewConnection extends ImConnection {
   subscribe(listener: PreviewStreamListener) {
     return this.on((event) => {
       if (event.kind === 'stream') listener(event.event);
+    });
+  }
+
+  /** A chat's World stats were settled (business type 8): read them again. */
+  onWorldStat(listener: (event: WorldStatChanged) => void) {
+    return this.on((event) => {
+      if (event.kind === 'worldStat') listener(event.event);
     });
   }
 }

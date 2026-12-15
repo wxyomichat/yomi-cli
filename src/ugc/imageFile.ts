@@ -12,8 +12,14 @@ import { tr } from '../core/i18n.js';
 
 export const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 export const MAX_SIDE = 8192;
-export const ASPECT = { cover: 0.5, avatar: 1 } as const;
-export const RECOMMENDED = { cover: '720×1440', avatar: '512×512' } as const;
+/** `worldCover`: a World's cover, 2:3 (720 × 1080 in the app), uploaded with purpose cover. */
+export const ASPECT = { cover: 0.5, avatar: 1, worldCover: 2 / 3 } as const;
+export const RECOMMENDED = {
+  cover: '720×1440',
+  avatar: '512×512',
+  worldCover: '720×1080',
+} as const;
+const RATIO = { cover: '1:2', avatar: '1:1', worldCover: '2:3' } as const;
 
 export type ImageKind = keyof typeof ASPECT;
 export type ImageMime = 'image/jpeg' | 'image/png' | 'image/webp';
@@ -108,7 +114,14 @@ export function loadImage(path: string, kind: ImageKind): LocalImage {
           'Imagen de portada (cover)',
           'Imagem de capa (cover)',
         )
-      : tr('头像 avatar', 'Avatar', 'Avatar', 'Avatar');
+      : kind === 'worldCover'
+        ? tr(
+            '世界观封面 cover',
+            'World cover (cover)',
+            'Portada del mundo (cover)',
+            'Capa do mundo (cover)',
+          )
+        : tr('头像 avatar', 'Avatar', 'Avatar', 'Avatar');
   let size: number;
   try {
     size = statSync(path).size;
@@ -155,13 +168,13 @@ export function loadImage(path: string, kind: ImageKind): LocalImage {
   if (Math.abs(aspect - ASPECT[kind]) > 0.02)
     throw new ImageError(
       tr(
-        `${label}：比例要 ${kind === 'cover' ? '1:2（宽:高）' : '1:1'}，现在是 ${info.width}×${info.height}；` +
+        `${label}：比例要 ${RATIO[kind]}${kind === 'avatar' ? '' : '（宽:高）'}，现在是 ${info.width}×${info.height}；` +
           `App 用 ${RECOMMENDED[kind]}，先裁好再用`,
-        `${label}: the aspect ratio must be ${kind === 'cover' ? '1:2 (width:height)' : '1:1'}, but it is ${info.width}×${info.height}; ` +
+        `${label}: the aspect ratio must be ${RATIO[kind]}${kind === 'avatar' ? '' : ' (width:height)'}, but it is ${info.width}×${info.height}; ` +
           `the app uses ${RECOMMENDED[kind]}, so crop it first`,
-        `${label}: la relación de aspecto debe ser ${kind === 'cover' ? '1:2 (ancho:alto)' : '1:1'}, pero es ${info.width}×${info.height}; ` +
+        `${label}: la relación de aspecto debe ser ${RATIO[kind]}${kind === 'avatar' ? '' : ' (ancho:alto)'}, pero es ${info.width}×${info.height}; ` +
           `la app usa ${RECOMMENDED[kind]}, así que recorta la imagen primero`,
-        `${label}: a proporção deve ser ${kind === 'cover' ? '1:2 (largura:altura)' : '1:1'}, mas é ${info.width}×${info.height}; ` +
+        `${label}: a proporção deve ser ${RATIO[kind]}${kind === 'avatar' ? '' : ' (largura:altura)'}, mas é ${info.width}×${info.height}; ` +
           `o app usa ${RECOMMENDED[kind]}, então recorte a imagem primeiro`,
       ),
     );

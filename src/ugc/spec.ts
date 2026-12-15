@@ -4,6 +4,7 @@ import { dirname, extname, isAbsolute, resolve } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
 import { tr } from '../core/i18n.js';
+import { parseGatewayJson } from '../core/json.js';
 import { countText, LIMITS } from './text.js';
 
 /**
@@ -41,6 +42,29 @@ export type CharacterSpec = {
   voice: VoiceSpec | null;
   cover: ImageInput | null;
   avatar: ImageInput | null;
+  /** The World the character plays in (`world`); null: none (sent as `lorebook_id` 0). */
+  world: WorldBinding | null;
+};
+
+/** A role the author offers the player in the character's World (`PresetPersona`). */
+export type PresetPersona = {
+  /** Server-assigned and stable; '' for a new one. */
+  key: string;
+  identity: string;
+  /** Empty: the player's own nickname. */
+  name: string;
+  description: string;
+  relationship: string;
+  isDefault: boolean;
+};
+
+/** A work's World binding (`CharacterContent` 18–21). */
+export type WorldBinding = {
+  lorebookId: string;
+  /** Starting values of the World's per-character stats for this character. */
+  statOverrides: { statKey: string; initial: number }[];
+  personas: PresetPersona[];
+  allowOwnPersona: boolean;
 };
 
 export class SpecError extends Error {
@@ -68,6 +92,7 @@ const KEYS = new Set([
   'voice',
   'cover',
   'avatar',
+  'world',
 ]);
 
 const GENDERS: Record<string, Gender> = {
@@ -114,7 +139,26 @@ export function emptySpec(): CharacterSpec {
     voice: null,
     cover: null,
     avatar: null,
+    world: null,
   };
+}
+
+/**
+ * YAML or JSON text as data, IDs intact: an integer past 2^53 (a World or upload ID written
+ * without quotes) is read as its decimal string, never rounded.
+ */
+export function parseSpecText(raw: string, json: boolean): unknown {
+  if (json) return parseGatewayJson(raw);
+  return parseYaml(
+    raw,
+    (_key, value) =>
+      typeof value === 'bigint'
+        ? Number.isSafeInteger(Number(value))
+          ? Number(value)
+          : value.toString()
+        : value,
+    { intAsBigInt: true },
+  );
 }
 
 /** Reads a YAML / JSON character file. Image paths are taken relative to the file. */
@@ -135,7 +179,7 @@ export function loadSpecFile(path: string): CharacterSpec {
   }
   let data: unknown;
   try {
-    data = extname(absolute).toLowerCase() === '.json' ? JSON.parse(raw) : parseYaml(raw);
+    data = parseSpecText(raw, extname(absolute).toLowerCase() === '.json');
   } catch (error) {
     const detail = error instanceof Error ? error.message : '';
     throw new SpecError([
@@ -263,6 +307,203 @@ function voiceField(value: unknown, problems: string[]): VoiceSpec | null {
   };
 }
 
+const WORLD_KEYS = new Set(['id', 'stat_overrides', 'personas', 'allow_own_persona']);
+const PERSONA_KEYS = new Set(['key', 'identity', 'name', 'description', 'relationship', 'default']);
+
+/**
+ * `world`: a World ID, or `{ id, stat_overrides, personas, allow_own_persona }`; absent, `0`,
+ * `none` or null: no World.
+ */
+function worldField(value: unknown, problems: string[]): WorldBinding | null {
+  if (value === undefined || value === null || value === '' || value === 0) return null;
+  if (typeof value === 'string' && /^(none|0)$/i.test(value.trim())) return null;
+  const raw: Record<string, unknown> =
+    typeof value === 'object' && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : { id: value };
+  for (const key of Object.keys(raw))
+    if (!WORLD_KEYS.has(key))
+      problems.push(
+        tr(
+          `world 里不认识的字段 ${key}（拼写错误？）`,
+          `Unknown field ${key} in world (a typo?)`,
+          `Campo desconocido ${key} en world (¿un error de escritura?)`,
+          `Campo desconhecido ${key} em world (erro de digitação?)`,
+        ),
+      );
+  const id = raw.id === undefined || raw.id === null ? '' : String(raw.id).trim();
+  if (id === '' || id === '0') {
+    if (raw.personas !== undefined || raw.stat_overrides !== undefined)
+      problems.push(
+        tr(
+          'world.personas / stat_overrides 需要 world.id',
+          'world.personas / stat_overrides need world.id',
+          'world.personas / stat_overrides necesitan world.id',
+          'world.personas / stat_overrides precisam de world.id',
+        ),
+      );
+    return null;
+  }
+  if (!/^[1-9][0-9]{0,18}$/.test(id)) {
+    problems.push(
+      tr(
+        `world.id 不是合法 ID：${id}`,
+        `world.id isn't a valid ID: ${id}`,
+        `world.id no es un ID válido: ${id}`,
+        `world.id não é um ID válido: ${id}`,
+      ),
+    );
+    return null;
+  }
+  const statOverrides: { statKey: string; initial: number }[] = [];
+  const overrides = raw.stat_overrides;
+  if (overrides !== undefined && overrides !== null) {
+    if (typeof overrides !== 'object' || Array.isArray(overrides))
+      problems.push(
+        tr(
+          'world.stat_overrides 必须是「数值 key: 初始值」的对象',
+          'world.stat_overrides must map stat keys to starting values',
+          'world.stat_overrides debe asignar valores iniciales a las claves de estadística',
+          'world.stat_overrides deve mapear chaves de atributo para valores iniciais',
+        ),
+      );
+    else
+      for (const [statKey, initial] of Object.entries(overrides as Record<string, unknown>)) {
+        if (typeof initial !== 'number' || !Number.isInteger(initial))
+          problems.push(
+            tr(
+              `world.stat_overrides.${statKey} 必须是整数`,
+              `world.stat_overrides.${statKey} must be a whole number`,
+              `world.stat_overrides.${statKey} debe ser un número entero`,
+              `world.stat_overrides.${statKey} deve ser um número inteiro`,
+            ),
+          );
+        else statOverrides.push({ statKey, initial });
+      }
+  }
+  const personas: PresetPersona[] = [];
+  if (raw.personas !== undefined && raw.personas !== null) {
+    if (!Array.isArray(raw.personas))
+      problems.push(
+        tr(
+          'world.personas 必须是列表',
+          'world.personas must be a list',
+          'world.personas debe ser una lista',
+          'world.personas deve ser uma lista',
+        ),
+      );
+    else
+      raw.personas.forEach((item, index) => {
+        const persona = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+        for (const key of Object.keys(persona))
+          if (!PERSONA_KEYS.has(key))
+            problems.push(
+              tr(
+                `world.personas[${index}] 不认识的字段 ${key}`,
+                `world.personas[${index}]: unknown field ${key}`,
+                `world.personas[${index}]: campo desconocido ${key}`,
+                `world.personas[${index}]: campo desconhecido ${key}`,
+              ),
+            );
+        const text = (key: string) =>
+          typeof persona[key] === 'string' ? (persona[key] as string) : '';
+        personas.push({
+          key: text('key').trim(),
+          identity: text('identity'),
+          name: text('name'),
+          description: text('description'),
+          relationship: text('relationship'),
+          isDefault: persona.default === true,
+        });
+      });
+  }
+  if (raw.allow_own_persona !== undefined && typeof raw.allow_own_persona !== 'boolean')
+    problems.push(
+      tr(
+        'world.allow_own_persona 只能是 true 或 false',
+        'world.allow_own_persona must be true or false',
+        'world.allow_own_persona debe ser true o false',
+        'world.allow_own_persona deve ser true ou false',
+      ),
+    );
+  return {
+    lorebookId: id,
+    statOverrides,
+    personas,
+    allowOwnPersona: raw.allow_own_persona !== false,
+  };
+}
+
+/** The server's persona rules (ugc `validate.go`). */
+export const PERSONA_LIMITS = {
+  count: 3,
+  identity: 20,
+  name: 20,
+  description: 500,
+  relationship: 200,
+};
+
+export function validateWorldBinding(world: WorldBinding | null): string[] {
+  const problems: string[] = [];
+  if (!world) return problems;
+  if (world.personas.length > PERSONA_LIMITS.count)
+    problems.push(
+      tr(
+        `world.personas 最多 ${PERSONA_LIMITS.count} 个`,
+        `world.personas: at most ${PERSONA_LIMITS.count}`,
+        `world.personas: como máximo ${PERSONA_LIMITS.count}`,
+        `world.personas: no máximo ${PERSONA_LIMITS.count}`,
+      ),
+    );
+  if (world.personas.filter((persona) => persona.isDefault).length > 1)
+    problems.push(
+      tr(
+        'world.personas 只能有一个 default',
+        'world.personas: only one can be the default',
+        'world.personas: solo una puede ser la predeterminada',
+        'world.personas: só uma pode ser a padrão',
+      ),
+    );
+  if (!world.allowOwnPersona && world.personas.length === 0)
+    problems.push(
+      tr(
+        'allow_own_persona 为 false 时至少要给一个 personas',
+        'With allow_own_persona false, give at least one persona',
+        'Con allow_own_persona en false, agrega al menos una persona',
+        'Com allow_own_persona false, informe pelo menos uma persona',
+      ),
+    );
+  const runes = (value: string) => [...value].length;
+  world.personas.forEach((persona, index) => {
+    const where = `world.personas[${index}]`;
+    if (!persona.identity.trim())
+      problems.push(
+        tr(
+          `${where}.identity 不能为空`,
+          `${where}.identity can't be empty`,
+          `${where}.identity no puede quedar en blanco`,
+          `${where}.identity não pode ficar em branco`,
+        ),
+      );
+    for (const [key, max] of [
+      ['identity', PERSONA_LIMITS.identity],
+      ['name', PERSONA_LIMITS.name],
+      ['description', PERSONA_LIMITS.description],
+      ['relationship', PERSONA_LIMITS.relationship],
+    ] as const)
+      if (runes(persona[key]) > max)
+        problems.push(
+          tr(
+            `${where}.${key} 最多 ${max} 个字符`,
+            `${where}.${key} can be at most ${max} characters`,
+            `${where}.${key} puede tener como máximo ${max} caracteres`,
+            `${where}.${key} pode ter no máximo ${max} caracteres`,
+          ),
+        );
+  });
+  return problems;
+}
+
 export function specFromObject(data: Record<string, unknown>, source = ''): CharacterSpec {
   const problems: string[] = [];
   for (const key of Object.keys(data))
@@ -334,6 +575,7 @@ export function specFromObject(data: Record<string, unknown>, source = ''): Char
   spec.voice = voiceField(data.voice, problems);
   spec.cover = imageField(data.cover, base, 'cover', problems);
   spec.avatar = imageField(data.avatar, base, 'avatar', problems);
+  spec.world = worldField(data.world, problems);
   if (problems.length) throw new SpecError(problems);
   return spec;
 }
@@ -535,5 +777,6 @@ export function validateSpec(spec: CharacterSpec): string[] {
         'Cada tag pode aparecer apenas uma vez',
       ),
     );
+  problems.push(...validateWorldBinding(spec.world));
   return problems;
 }

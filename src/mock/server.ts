@@ -21,7 +21,8 @@ import {
 } from '../im/models.js';
 import { BusinessType, Command, decodePacket, encodePacket, toBase64 } from '../im/packet.js';
 import { ConversationPurpose, type StreamEvent, StreamEventType } from '../im/thrift.js';
-import { encodeAsideEvent, encodeStreamEvent } from '../im/thriftWriter.js';
+import { encodeAsideEvent, encodeStreamEvent, encodeWorldStatChanged } from '../im/thriftWriter.js';
+import { type MockWorldState, settleWorldStat, worldRoutes, worldState } from './world.js';
 
 /**
  * A stand-in for the Yomi gateway and the web's authorize page, for tests and for trying the CLI
@@ -101,6 +102,8 @@ type Preview = {
   draftId: string;
   npcId: string;
   name: string;
+  /** The World the previewed character binds ('' none): its replies settle a stat. */
+  lorebookId: string;
   closed: boolean;
   messages: Json[];
 };
@@ -242,6 +245,8 @@ export type MockServer = {
   gen: Record<string, unknown>;
   /** Uploads received at `/blob/<key>` (presigned PUTs and form POSTs of the generation flows). */
   blobs: Map<string, MockBlob>;
+  /** Worlds and chat stats (`src/mock/world.ts`). */
+  world: MockWorldState;
   close(): Promise<void>;
 };
 
@@ -779,6 +784,15 @@ export async function startMockServer(options: { port?: number } = {}): Promise<
     for (const socket of sockets) if (socket.readyState === WebSocket.OPEN) socket.send(packet);
   };
 
+  const world = worldState();
+  /** A chat's World stats were settled (business type 8). */
+  const pushWorldStat = (cid: string, entityId: string) =>
+    deliver(
+      BusinessType.worldStatProgress,
+      Command.business,
+      encodeWorldStatChanged({ cid, entityId, createdAt: Date.now() }),
+    );
+
   /** A stream event: chunks as BusinessStreaming, the rest as Business. */
   const pushStream = (event: Parameters<typeof encodeStreamEvent>[0], businessType: number) =>
     deliver(
@@ -859,6 +873,16 @@ export async function startMockServer(options: { port?: number } = {}): Promise<
           content: { text: reply, paragraphs: paragraphs.map(paragraphJson) },
           timestamp: Date.now(),
         });
+        if (preview.lorebookId)
+          settleWorldStat(
+            { pushWorldStat },
+            world,
+            preview.cid,
+            preview.npcId,
+            preview.lorebookId,
+            5,
+            english ? 'She trusts you a little more.' : '她更信任你了一点。',
+          );
       },
       20 * (steps.length + 1),
     );
@@ -1242,6 +1266,14 @@ export async function startMockServer(options: { port?: number } = {}): Promise<
           },
         });
       if (content.declaration_accepted !== true) return fail(400, 'declaration');
+      // A 2.3.0 client always sends lorebook_id (0: none); a bound World must be one it may use.
+      const lorebookId = String(content.lorebook_id ?? '');
+      if (lorebookId === '' || lorebookId === 'undefined') return fail(400, 'lorebook_id missing');
+      if (lorebookId !== '0') {
+        const bound = world.worlds.get(lorebookId);
+        if (!bound || (content.visibility === 1 && bound.content.visibility === 2))
+          return fail(1505011041, 'Server is busy');
+      }
       for (const key of ['cover', 'avatar']) {
         const ref = (content[key] ?? {}) as Json;
         const upload = state.uploads.get(String(ref.upload_id));
@@ -1293,10 +1325,15 @@ export async function startMockServer(options: { port?: number } = {}): Promise<
       const character = (body.character ?? {}) as Json;
       const content = (character.content ?? {}) as Json;
       const npcId = character.preview_npc_id ? String(character.preview_npc_id) : nextId();
+      const lorebookId = String(content.lorebook_id ?? '');
+      if (lorebookId === '' || lorebookId === 'undefined') return fail(400, 'lorebook_id missing');
+      if (lorebookId !== '0' && !world.worlds.has(lorebookId))
+        return fail(1505011041, 'Server is busy');
       const preview: Preview = {
         cid: nextId(),
         draftId: draft.draftId,
         npcId,
+        lorebookId: lorebookId === '0' ? '' : lorebookId,
         name: String(content.name ?? ''),
         closed: false,
         messages: [],
@@ -1498,6 +1535,7 @@ export async function startMockServer(options: { port?: number } = {}): Promise<
     videoRoutes(genContext),
     chatImageRoutes(genContext),
     personaRoutes(genContext),
+    worldRoutes({ ...genContext, userId: USER_ID, pushWorldStat }, world),
   );
 
   const PUBLIC = new Set([
@@ -1680,6 +1718,7 @@ export async function startMockServer(options: { port?: number } = {}): Promise<
     for (const socket of sockets) socket.terminate();
   };
   return {
+    world,
     origin,
     port,
     state,

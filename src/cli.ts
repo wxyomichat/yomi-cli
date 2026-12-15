@@ -18,6 +18,7 @@ import { preview } from './commands/preview.js';
 import { relay, type RelayCommandOptions, relayList, relayRebind } from './commands/relay.js';
 import { relaySetup } from './commands/relay-setup.js';
 import { video } from './commands/video.js';
+import { world } from './commands/world.js';
 import { CHANNEL_KINDS, type ChannelKind } from './relay/channels/types.js';
 import { UgcFailure } from './ugc/api.js';
 import { ImageError } from './ugc/imageFile.js';
@@ -49,6 +50,7 @@ function help(): string {
   video -f <文件>    AI 生成角色视频（动态封面 / 介绍视频），按报价扣钻石
   persona list       你的聊天人设（主控）
   persona avatar     AI 生成人设头像
+  world …            世界观：list / show / init / check / create / export / edit / visibility / limits
   relay --channel …  把你自己的 Telegram、QQ bot 或微信 ClawBot 的私聊转给已发布的 Yomi 角色（实验）
 
 全局选项：
@@ -84,6 +86,7 @@ Commands:
   video -f <file>    Generate character videos with AI (dynamic cover / intro video), gems charged per quote
   persona list       Your chat personas
   persona avatar     Generate a persona avatar with AI
+  world …            Worlds: list / show / init / check / create / export / edit / visibility / limits
   relay --channel …  Relay private chats with your own Telegram or QQ bot, or WeChat ClawBot, to a published Yomi character (experimental)
 
 Global options:
@@ -119,6 +122,7 @@ Comandos:
   video -f <archivo>    Genera videos del personaje con IA (portada animada / video de presentación); cobra gemas según la cotización
   persona list          Tus personas de chat
   persona avatar        Genera un avatar de persona con IA
+  world …               Mundos: list / show / init / check / create / export / edit / visibility / limits
   relay --channel …     Reenvía los chats privados con tu propio bot de Telegram o QQ, o con WeChat ClawBot, a un personaje de Yomi publicado (experimental)
 
 Opciones globales:
@@ -154,6 +158,7 @@ Comandos:
   video -f <arquivo>    Gera vídeos do personagem com IA (capa animada / vídeo de apresentação); cobra gemas conforme a cotação
   persona list          Suas personas de chat
   persona avatar        Gera um avatar de persona com IA
+  world …               Mundos: list / show / init / check / create / export / edit / visibility / limits
   relay --channel …     Repassa os chats privados com o seu próprio bot do Telegram ou do QQ, ou com o WeChat ClawBot, para um personagem do Yomi publicado (experimental)
 
 Opções globais:
@@ -415,6 +420,51 @@ ${'  '}Opções de campo (substituem os valores do arquivo): --name --gender --d
                        solicitação, cobrada no máximo uma vez)
   --out pasta          Onde salvar a prévia do vídeo, padrão ./yomi-media
   --accept-price / --confirm-prod / --json`,
+    ),
+    world: tr(
+      `yomi world [list] [--public | --favorited] [--query 词] [--json]
+yomi world show <ID> | limits | init [文件] | check -f <文件>
+yomi world create -f <文件> [--dry-run]
+yomi world export <ID> [-o 文件] ;  yomi world edit <ID> -f <文件> [--dry-run] [--confirm-private]
+yomi world visibility <ID> public|private [--confirm-private]
+  世界观（与 App 的世界观编辑器相同）：核心设定、设定条目、数值、可见性。会员决定能建几个、每个多少条设定和数值，
+  超出时显示服务端的升级提示。编辑先 export 拿到带 id 的文件，改完再 edit（id 不变，聊天里的数值就不会丢）。
+  角色绑定世界观：在角色文件里写 world: <ID>，或 create / preview 时加 --world <ID>（--world none 解绑）。
+  --confirm-private  改私密会影响别人的公开作品时，非交互确认
+  --confirm-prod     非交互在生产环境运行时明确确认`,
+      `yomi world [list] [--public | --favorited] [--query text] [--json]
+yomi world show <ID> | limits | init [file] | check -f <file>
+yomi world create -f <file> [--dry-run]
+yomi world export <ID> [-o file] ;  yomi world edit <ID> -f <file> [--dry-run] [--confirm-private]
+yomi world visibility <ID> public|private [--confirm-private]
+  Worlds, as the app's World editor: core setting, entries, stats, visibility. Your membership decides how many
+  Worlds and how many entries and stats each; past that, the server's upgrade note is shown. To edit, export the
+  file with its ids, change it, then edit (kept ids keep each stat's value in chats).
+  Bind a character to a World with world: <ID> in its file, or --world <ID> on create / preview (--world none unbinds).
+  --confirm-private  Confirm non-interactively when going private affects other people's public works
+  --confirm-prod     Confirm explicitly when running non-interactively in production`,
+      `yomi world [list] [--public | --favorited] [--query texto] [--json]
+yomi world show <ID> | limits | init [archivo] | check -f <archivo>
+yomi world create -f <archivo> [--dry-run]
+yomi world export <ID> [-o archivo] ;  yomi world edit <ID> -f <archivo> [--dry-run] [--confirm-private]
+yomi world visibility <ID> public|private [--confirm-private]
+  Mundos, como el editor de mundos de la app: ambientación central, entradas, estadísticas, visibilidad. Tu
+  membresía decide cuántos mundos y cuántas entradas y estadísticas tiene cada uno; al superarlo se muestra el aviso
+  de mejora del servidor. Para editar, exporta el archivo con sus ids, cámbialo y luego usa edit.
+  Vincula un personaje con world: <ID> en su archivo, o --world <ID> en create / preview (--world none lo desvincula).
+  --confirm-private  Confirma sin interacción cuando hacerlo privado afecta obras públicas de otras personas
+  --confirm-prod     Confirma de forma explícita al ejecutar sin interacción en producción`,
+      `yomi world [list] [--public | --favorited] [--query texto] [--json]
+yomi world show <ID> | limits | init [arquivo] | check -f <arquivo>
+yomi world create -f <arquivo> [--dry-run]
+yomi world export <ID> [-o arquivo] ;  yomi world edit <ID> -f <arquivo> [--dry-run] [--confirm-private]
+yomi world visibility <ID> public|private [--confirm-private]
+  Mundos, como o editor de mundos do app: cenário central, entradas, atributos, visibilidade. Sua assinatura
+  decide quantos mundos e quantas entradas e atributos cada um tem; além disso, aparece o aviso de upgrade do
+  servidor. Para editar, exporte o arquivo com os ids, altere-o e use edit.
+  Vincule um personagem com world: <ID> no arquivo, ou --world <ID> em create / preview (--world none desvincula).
+  --confirm-private  Confirma sem interação quando tornar privado afeta obras públicas de outras pessoas
+  --confirm-prod     Confirma explicitamente ao executar sem interação em produção`,
     ),
     persona: tr(
       `yomi persona list
@@ -749,6 +799,7 @@ const SPEC: ParseArgsConfig['options'] = {
   tag: { type: 'string', multiple: true },
   cover: { type: 'string' },
   avatar: { type: 'string' },
+  world: { type: 'string' },
   'accept-declaration': { type: 'boolean' },
   'confirm-prod': { type: 'boolean' },
 };
@@ -840,6 +891,18 @@ const OPTIONS: Record<string, ParseArgsConfig['options']> = {
     'confirm-prod': { type: 'boolean' },
     json: { type: 'boolean' },
   },
+  world: {
+    file: { type: 'string', short: 'f' },
+    out: { type: 'string', short: 'o' },
+    public: { type: 'boolean' },
+    favorited: { type: 'boolean' },
+    query: { type: 'string' },
+    json: { type: 'boolean' },
+    'dry-run': { type: 'boolean' },
+    force: { type: 'boolean' },
+    'confirm-private': { type: 'boolean' },
+    'confirm-prod': { type: 'boolean' },
+  },
   preview: {
     ...SPEC,
     message: { type: 'string', short: 'm', multiple: true },
@@ -876,7 +939,22 @@ function specFrom(values: Values): CharacterSpec {
         'É preciso um arquivo do personagem: -f character.yaml (yomi init grava um template)',
       ),
     );
+  const world = typeof values.world === 'string' ? values.world.trim() : null;
+  if (world !== null) overrides.world = world;
   if (!base) return specFromObject(overrides);
+  if (world !== null) {
+    // Bind, switch or unbind from the command line: the file's roles stay with the work; its
+    // starting values belong to the World it named, so another World drops them.
+    const chosen = specFromObject({ world }).world;
+    const kept = base.world;
+    base.world = chosen && {
+      ...chosen,
+      personas: kept?.personas ?? [],
+      allowOwnPersona: kept?.allowOwnPersona ?? true,
+      statOverrides: kept && kept.lorebookId === chosen.lorebookId ? kept.statOverrides : [],
+    };
+    delete overrides.world;
+  }
   if (Object.keys(overrides).length === 0) return base;
   const patched = specFromObject(overrides);
   const merged: CharacterSpec = { ...base };
@@ -1131,7 +1209,7 @@ async function run(argv: string[], io: Io): Promise<number> {
     parsed = parseArgs({
       args: rest,
       options: { ...GLOBAL, ...own },
-      allowPositionals: command === 'init' || command === 'persona',
+      allowPositionals: command === 'init' || command === 'persona' || command === 'world',
       strict: true,
     });
   } catch (error) {
@@ -1242,6 +1320,19 @@ async function run(argv: string[], io: Io): Promise<number> {
         });
         break;
       }
+      case 'world':
+        await world(context, parsed.positionals[0] ?? '', parsed.positionals.slice(1), {
+          file: (values.file as string | undefined) ?? '',
+          out: (values.out as string | undefined) ?? '',
+          source: values.public ? 'public' : values.favorited ? 'favorited' : 'mine',
+          query: (values.query as string | undefined) ?? '',
+          json: Boolean(values.json),
+          dryRun: Boolean(values['dry-run']),
+          force: Boolean(values.force),
+          confirmPrivate: Boolean(values['confirm-private']),
+          confirmProd: Boolean(values['confirm-prod']),
+        });
+        break;
       case 'persona':
         await persona(context, parsed.positionals[0] ?? '', {
           prompt: (values.prompt as string | undefined) ?? '',

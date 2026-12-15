@@ -29,6 +29,11 @@ export const BusinessType = {
    * events changed (`YomiChatLineProgress`).
    */
   chatLineProgress: 7,
+  /**
+   * `WorldStatProgressEvent`, Thrift binary; push only, no catch-up: a chat's World stats were
+   * settled (`YomiWorldStatProgress`).
+   */
+  worldStatProgress: 8,
 } as const;
 
 export type Packet = {

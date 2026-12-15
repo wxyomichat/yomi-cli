@@ -1,0 +1,29 @@
+# A World: yomi world check -f world.yaml, then yomi world create -f world.yaml
+# Characters bind it with  world: <ID>  in their file. Field rules are the app's World editor.
+name: Starbrine Harbour # required, ≤ 50
+cover: ./world-cover.png # required at create: a 2:3 image (720×1080 in the app)
+description: | # required, ≤ 500
+  A salt-wind port city where the tide decides who rules.
+visibility: public # public | private (a public character binds public Worlds only)
+core_setting: | # required, ≤ 6000 (CJK counts 4): what is always true
+  The city floats on brine. Guilds bid for the tide tables every dawn.
+entries: # ≤ 100 (your membership may allow fewer)
+  - title: The Tide Guild # required, ≤ 80
+    content: | # required, ≤ 1000
+      Keepers of the tide tables. Their word is law at the docks.
+    keywords: [tide guild, tide tables] # recalled when a chat mentions one; ≤ 10
+    # scope: character                  # world (default) | character, with role_name
+    # role_name: Nova
+    # pinned: true                      # always in the prompt (pinned total ≤ 4000)
+    # hidden: true                      # the model knows it; players don't see it
+stats: # ≤ 8 (your membership may allow fewer)
+  - name: Trust # required, ≤ 12
+    owner: per_character # player | per_character | world
+    min: 0
+    max: 100
+    initial: 20
+    change_rule: Rises when the player keeps promises; falls on lies. # required, ≤ 200
+    thresholds: # ≤ 4
+      - op: '>='
+        value: 80
+        consequence: She shares the guild's secret routes.

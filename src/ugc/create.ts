@@ -50,7 +50,7 @@ export class AlreadyCreated extends Error {
   }
 }
 
-const REFUSED = new Set(['400', '403', '409', '422', '42201', '50301']);
+const REFUSED = new Set(['400', '403', '409', '422', '42201', '50301', '1505011041', '1505011051']);
 
 export function failureMessage(code: string, recovering: boolean): string {
   if (code === '42201')
@@ -80,6 +80,20 @@ export function failureMessage(code: string, recovering: boolean): string {
       'The character has changed; reload it and submit again',
       'El personaje cambió; vuelve a cargarlo y envíalo de nuevo',
       'O personagem foi alterado; recarregue-o e envie novamente',
+    );
+  if (code === '1505011041')
+    return tr(
+      '绑定的世界观现在不能用：它可能还没发布、是私密的（公开角色只能绑定公开世界观）、已删除或已下架',
+      "The bound World can't be used now: it may be unpublished, private (a public character can only bind a public World), deleted or taken down",
+      'No se puede usar el mundo vinculado ahora: puede no estar publicado, ser privado (un personaje público solo puede vincular un mundo público), estar eliminado o retirado',
+      'O mundo vinculado não pode ser usado agora: ele pode não estar publicado, ser privado (um personagem público só pode vincular um mundo público), ter sido excluído ou removido',
+    );
+  if (code === '1505011051')
+    return tr(
+      '服务端认为这个客户端太旧，不能保存带世界观的作品；请升级 yomi',
+      'The server takes this client for one too old to save works with a World; update yomi',
+      'El servidor considera este cliente demasiado antiguo para guardar obras con un mundo; actualiza yomi',
+      'O servidor considera este cliente antigo demais para salvar obras com um mundo; atualize o yomi',
     );
   if (code === '402' || code === '40201' || code === '1503021061')
     return tr('钻石不足', 'Not enough gems', 'No tienes suficientes gemas', 'Gemas insuficientes');

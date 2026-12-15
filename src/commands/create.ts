@@ -7,6 +7,7 @@ import { checkSpec, resolveCharacter } from '../ugc/character.js';
 import { AlreadyCreated, failureMessage, ReviewState, submitCharacter } from '../ugc/create.js';
 import { type CharacterSpec, GENDER_LABEL } from '../ugc/spec.js';
 import { type Context, localState, requireSignIn } from './context.js';
+import { checkBinding, describeBinding } from '../world/binding.js';
 import { confirmDeclaration, confirmProduction } from './declaration.js';
 
 export type CreateOptions = {
@@ -25,6 +26,8 @@ export async function create(context: Context, spec: CharacterSpec, options: Cre
   const { io } = context;
   requireSignIn(context);
   checkSpec(spec);
+  // The World first: a binding the server would refuse fails before anything is uploaded.
+  const reference = spec.world ? await checkBinding(context.gateway, spec.world) : null;
   say(
     io,
     tr(
@@ -115,6 +118,8 @@ export async function create(context: Context, spec: CharacterSpec, options: Cre
       'Imagens: a imagem de capa e o avatar passaram na revisão',
     ),
   );
+  if (spec.world && reference)
+    for (const line of describeBinding(spec.world, reference)) say(io, line);
   const videos = describeVideoFeatures(character.video);
   if (videos) say(io, videos);
   if (options.dryRun) {

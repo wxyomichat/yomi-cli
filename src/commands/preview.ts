@@ -19,6 +19,12 @@ import {
   sendPreviewMessage,
 } from '../ugc/preview.js';
 import type { CharacterSpec } from '../ugc/spec.js';
+import {
+  getWorldStatProgress,
+  type LorebookReference,
+  type WorldStatProgress,
+} from '../world/api.js';
+import { checkBinding, describeBinding } from '../world/binding.js';
 import { type Context, localState, requireSignIn } from './context.js';
 import { confirmDeclaration, confirmProduction } from './declaration.js';
 
@@ -100,6 +106,122 @@ class ReplyPrinter {
   }
 }
 
+/**
+ * A previewed character's World stats, as the app shows them under a reply: each settlement
+ * (announced by a business type 8 push, or read when the reply ends) prints the moves since the
+ * last one it printed. The progress read always replaces what was known.
+ */
+class WorldStats {
+  private version = -1;
+  private current: WorldStatProgress | null = null;
+  private waiters: (() => void)[] = [];
+  constructor(
+    private readonly io: Io,
+    private readonly read: () => Promise<WorldStatProgress | null>,
+  ) {}
+
+  /** Reads the stats again; prints the newest settlement's moves once. */
+  async refresh(): Promise<boolean> {
+    let progress: WorldStatProgress | null;
+    try {
+      progress = await this.read();
+    } catch {
+      return false;
+    }
+    if (!progress || progress.stateVersion <= this.version) return false;
+    this.version = progress.stateVersion;
+    this.current = progress;
+    for (const change of progress.lastChanges) {
+      const stat = progress.stats.find((item) => item.statKey === change.statKey);
+      const name = (stat?.name || change.statKey) + (change.holder ? `·${change.holder}` : '');
+      const arrow = `${change.from} → ${change.to}${stat?.unit ?? ''}`;
+      say(
+        this.io,
+        paint(
+          this.io,
+          'yellow',
+          tr(
+            `◆ ${name} ${arrow}${change.reason ? `（${change.reason}）` : ''}`,
+            `◆ ${name} ${arrow}${change.reason ? ` (${change.reason})` : ''}`,
+            `◆ ${name} ${arrow}${change.reason ? ` (${change.reason})` : ''}`,
+            `◆ ${name} ${arrow}${change.reason ? ` (${change.reason})` : ''}`,
+          ),
+        ),
+      );
+    }
+    this.waiters.splice(0).forEach((wake) => wake());
+    return true;
+  }
+
+  /** Waits up to `ms` for a settlement (the judge runs after the reply). */
+  settled(ms: number): Promise<void> {
+    return new Promise((resolve) => {
+      const timer = setTimeout(resolve, ms);
+      this.waiters.push(() => {
+        clearTimeout(timer);
+        resolve();
+      });
+    });
+  }
+
+  print() {
+    const stats = this.current?.stats.filter((stat) => stat.name) ?? [];
+    if (!stats.length) {
+      say(
+        this.io,
+        tr(
+          '还没有数值变化。',
+          'No stat has moved yet.',
+          'Ninguna estadística ha cambiado todavía.',
+          'Nenhum atributo mudou ainda.',
+        ),
+      );
+      return;
+    }
+    for (const stat of stats)
+      say(
+        this.io,
+        `${stat.name}${stat.holder ? `·${stat.holder}` : ''}  ${stat.value}${stat.unit}  ${paint(this.io, 'dim', `${stat.min}–${stat.max}`)}`,
+      );
+    if (this.current?.knownEntries.length)
+      say(
+        this.io,
+        paint(
+          this.io,
+          'dim',
+          tr(
+            `已了解的设定：${this.current.knownEntries.join('、')}`,
+            `Known lore: ${this.current.knownEntries.join(', ')}`,
+            `Ambientación conocida: ${this.current.knownEntries.join(', ')}`,
+            `Ambientação conhecida: ${this.current.knownEntries.join(', ')}`,
+          ),
+        ),
+      );
+  }
+}
+
+/** The World banner: what binds, and the starting values the player will see. */
+function worldBanner(io: Io, spec: CharacterSpec, reference: LorebookReference) {
+  if (!spec.world) return;
+  for (const line of describeBinding(spec.world, reference)) say(io, paint(io, 'cyan', line));
+  const visible = reference.stats.filter((stat) => stat.visibleToPlayer);
+  if (visible.length)
+    say(
+      io,
+      paint(
+        io,
+        'dim',
+        tr('起始数值：', 'Starting stats: ', 'Estadísticas iniciales: ', 'Atributos iniciais: ') +
+          visible
+            .map((stat) => {
+              const own = spec.world?.statOverrides.find((item) => item.statKey === stat.statKey);
+              return `${stat.name} ${own?.initial ?? stat.initial}${stat.unit}`;
+            })
+            .join(tr('、', ', ', ', ', ', ')),
+      ),
+    );
+}
+
 type Turn = {
   streamId: string;
   assistantMid: string;
@@ -149,6 +271,7 @@ export async function preview(context: Context, spec: CharacterSpec, options: Pr
     return;
   }
   const state = localState(context);
+  const reference = spec.world ? await checkBinding(gateway, spec.world) : null;
   const character = await resolveCharacter(
     gateway,
     state,
@@ -204,6 +327,14 @@ export async function preview(context: Context, spec: CharacterSpec, options: Pr
       turn.done('error', event.error?.message || event.error?.code);
   };
   connection.subscribe(handle);
+  const worldStats = reference
+    ? new WorldStats(io, () => getWorldStatProgress(gateway, prepared.previewNpcId))
+    : null;
+  if (worldStats)
+    connection.onWorldStat((event) => {
+      if (event.cid === prepared.cid || event.entityId === prepared.previewNpcId)
+        void worldStats.refresh();
+    });
   connection.start();
 
   let closed = false;
@@ -216,6 +347,7 @@ export async function preview(context: Context, spec: CharacterSpec, options: Pr
 
   say(io);
   say(io, paint(io, 'dim', disclaimer()));
+  if (reference) worldBanner(io, spec, reference);
   say(io, paint(io, 'cyan', quotaLine(quota)));
   say(io);
   if (prepared.openingStatus === 2)
@@ -385,6 +517,9 @@ export async function preview(context: Context, spec: CharacterSpec, options: Pr
           ),
         );
     }
+    // The stats settle after the reply: read once now (a push may have come before the reply's
+    // end), and the push prints any later settlement.
+    if (worldStats && outcome.kind !== 'error') await worldStats.refresh();
     say(io, paint(io, 'dim', quotaLine(quota)));
     return true;
   };
@@ -407,6 +542,11 @@ export async function preview(context: Context, spec: CharacterSpec, options: Pr
           return options.allowPaid;
         });
         if (!goOn) break;
+      }
+      // A scripted run ends after its last reply: give that reply's settlement a moment.
+      if (worldStats) {
+        await worldStats.settled(5000);
+        await worldStats.refresh();
       }
       return;
     }
@@ -443,16 +583,21 @@ export async function preview(context: Context, spec: CharacterSpec, options: Pr
         say(
           io,
           tr(
-            '/quota 免费条数　/history 本次预演记录　/quit 退出',
-            '/quota free messages  /history this preview so far  /quit exit',
-            '/quota mensajes gratis  /history esta vista previa hasta ahora  /quit salir',
-            '/quota mensagens grátis  /history esta prévia até agora  /quit sair',
+            `/quota 免费条数　/history 本次预演记录${worldStats ? '　/stats 世界观数值' : ''}　/quit 退出`,
+            `/quota free messages  /history this preview so far${worldStats ? '  /stats World stats' : ''}  /quit exit`,
+            `/quota mensajes gratis  /history esta vista previa hasta ahora${worldStats ? '  /stats estadísticas del mundo' : ''}  /quit salir`,
+            `/quota mensagens grátis  /history esta prévia até agora${worldStats ? '  /stats atributos do mundo' : ''}  /quit sair`,
           ),
         );
         return true;
       }
       if (text === '/quota') {
         say(io, quotaLine(quota));
+        return true;
+      }
+      if (text === '/stats' && worldStats) {
+        await worldStats.refresh();
+        worldStats.print();
         return true;
       }
       if (text === '/history') {

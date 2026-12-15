@@ -1,6 +1,6 @@
 // The writing half of the connection codec (thrift.ts); keep in step with the service protocol.
 import type { ImContent, ImMessage, ImParagraph } from './models.js';
-import type { AsideEvent, ChatLineChanged, StreamEvent } from './thrift.js';
+import type { AsideEvent, ChatLineChanged, WorldStatChanged, StreamEvent } from './thrift.js';
 
 /**
  * A TBinaryProtocol writer: the client never sends Thrift, so this writes fixtures for tests and
@@ -147,6 +147,16 @@ export function encodeAsideEvent(event: AsideEvent): Uint8Array {
  */
 export function encodeChatLineChanged(
   event: ChatLineChanged & { entityType?: number; createdAt?: number },
+): Uint8Array {
+  const w = new ThriftWriter().i64(1, event.cid).i64(2, event.entityId);
+  w.i32(3, event.entityType ?? 1);
+  if (event.createdAt) w.i64(5, event.createdAt);
+  return w.stop().data;
+}
+
+/** `WorldStatProgressEvent` in Thrift binary, for the mock's pushes; its progress (4) left out. */
+export function encodeWorldStatChanged(
+  event: WorldStatChanged & { entityType?: number; createdAt?: number },
 ): Uint8Array {
   const w = new ThriftWriter().i64(1, event.cid).i64(2, event.entityId);
   w.i32(3, event.entityType ?? 1);

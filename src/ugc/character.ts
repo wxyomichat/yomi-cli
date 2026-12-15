@@ -1,6 +1,6 @@
 import type { Gateway } from '../core/api.js';
 import { tr } from '../core/i18n.js';
-import type { Json } from '../core/json.js';
+import { i64, type Json } from '../core/json.js';
 import type { LocalState } from '../core/state.js';
 import { videoFeatures } from '../gen/ugcVideo.js';
 import { call, UgcFailure, wireIds } from './api.js';
@@ -58,7 +58,7 @@ async function resolveImage(
   gateway: Gateway,
   state: LocalState,
   input: ImageInput,
-  kind: ImageKind,
+  kind: Exclude<ImageKind, 'worldCover'>,
   progress: Progress,
   fetcher?: typeof fetch,
 ): Promise<{ ref: ImageRef; url: string }> {
@@ -203,9 +203,43 @@ function voiceContent(spec: CharacterSpec): Json {
   };
 }
 
+/**
+ * The World binding (`CharacterContent` 18–21) as the 2.3.0 app sends it: `lorebook_id` always
+ * (0 when unbound: a newer client never leaves it out, or the server takes the save for an older
+ * client's and refuses it once the work has a World), the roles, and the per-character starting
+ * values.
+ */
+export function worldContent(spec: CharacterSpec): Json {
+  const world = spec.world;
+  if (!world) return { lorebook_id: i64('0'), allow_own_persona: true };
+  const content: Json = {
+    lorebook_id: i64(world.lorebookId),
+    allow_own_persona: world.allowOwnPersona,
+  };
+  if (world.personas.length)
+    content.personas = world.personas.map((persona) => {
+      const item: Json = {
+        identity: persona.identity.trim(),
+        name: persona.name.trim(),
+        description: persona.description.trim(),
+        relationship: persona.relationship.trim(),
+        is_default: persona.isDefault,
+      };
+      if (persona.key) item.persona_key = persona.key;
+      return item;
+    });
+  if (world.statOverrides.length)
+    content.stat_overrides = world.statOverrides.map((item) => ({
+      stat_key: item.statKey,
+      initial: item.initial,
+    }));
+  return content;
+}
+
 function baseContent(character: ResolvedCharacter): Json {
   const spec = character.spec;
   return {
+    ...worldContent(spec),
     name: spec.name,
     gender: GENDER_WIRE[spec.gender],
     description: spec.description,

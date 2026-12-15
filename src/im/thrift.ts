@@ -443,3 +443,23 @@ export function decodeChatLineChanged(bytes: Uint8Array): ChatLineChanged {
     throw new ThriftError('invalid chat line scope');
   return { cid, entityId };
 }
+
+// ---------------------------------------------------------------------------------------------
+// WorldStatProgressEvent
+
+/** A chat's World stats were settled: a signal to read them again. */
+export type WorldStatChanged = { cid: string; entityId: string };
+
+/**
+ * Decodes a `YomiWorldStatProgress` payload as the app does: the scope only (cid and entity_id
+ * positive, entity_type 1). The pushed progress (4) is not read: the client reads
+ * `get_world_stat_progress` again, whose answer always replaces what it had.
+ */
+export function decodeWorldStatChanged(bytes: Uint8Array): WorldStatChanged {
+  const f = readStruct(bytes);
+  const cid = f.i64(1) ?? '';
+  const entityId = f.i64(2) ?? '';
+  if (!isPositive(cid) || !isPositive(entityId) || f.i32(3) !== 1)
+    throw new ThriftError('invalid world stat scope');
+  return { cid, entityId };
+}
