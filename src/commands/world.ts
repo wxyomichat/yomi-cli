@@ -78,7 +78,7 @@ const ownerLabel = (owner: number) =>
 function limitsLine(limits: CreationLimits) {
   const tier =
     limits.membershipTier === 'plus'
-      ? 'Plus'
+      ? 'Premium'
       : limits.membershipTier === 'free'
         ? tr('免费', 'Free', 'Gratis', 'Grátis')
         : tr('未知', 'unknown', 'desconocido', 'desconhecido');
@@ -97,10 +97,10 @@ function limitsLine(limits: CreationLimits) {
           `${limits.usedLorebooks} de ${limits.maxLorebooks} criados`,
         );
   return tr(
-    `会员：${tier}${limits.isTrial ? '（试用）' : ''}　世界观：${count}　每个最多 ${limits.maxEntries} 条设定、${limits.maxStats} 个数值`,
-    `Membership: ${tier}${limits.isTrial ? ' (trial)' : ''}  Worlds: ${count}  Each: up to ${limits.maxEntries} entries, ${limits.maxStats} stats`,
-    `Membresía: ${tier}${limits.isTrial ? ' (prueba)' : ''}  Mundos: ${count}  Cada uno: hasta ${limits.maxEntries} entradas, ${limits.maxStats} estadísticas`,
-    `Assinatura: ${tier}${limits.isTrial ? ' (teste)' : ''}  Mundos: ${count}  Cada um: até ${limits.maxEntries} entradas, ${limits.maxStats} atributos`,
+    `方案：${tier}${limits.isTrial ? '（试用）' : ''}　世界观：${count}　每个最多 ${limits.maxEntries} 条设定、${limits.maxStats} 个数值`,
+    `Plan: ${tier}${limits.isTrial ? ' (trial)' : ''}  Worlds: ${count}  Each: up to ${limits.maxEntries} entries, ${limits.maxStats} stats`,
+    `Plan: ${tier}${limits.isTrial ? ' (prueba)' : ''}  Mundos: ${count}  Cada uno: hasta ${limits.maxEntries} entradas, ${limits.maxStats} estadísticas`,
+    `Plano: ${tier}${limits.isTrial ? ' (teste)' : ''}  Mundos: ${count}  Cada um: até ${limits.maxEntries} entradas, ${limits.maxStats} atributos`,
   );
 }
 
@@ -147,22 +147,22 @@ export function explainWorldFailure(io: Io, error: UgcFailure): boolean {
   const detail = refusalDetail(error);
   const lines: Record<string, string> = {
     [LOREBOOK_QUOTA_EXCEEDED]: tr(
-      '世界观数量已达会员上限',
-      'You have made as many Worlds as your membership allows',
-      'Ya creaste tantos mundos como permite tu membresía',
-      'Você já criou tantos mundos quanto sua assinatura permite',
+      '世界观数量已达上限',
+      'You have made as many Worlds as your plan allows',
+      'Ya creaste tantos mundos como permite tu plan',
+      'Você já criou tantos mundos quanto seu plano permite',
     ),
     [LOREBOOK_MEMBER_QUOTA_EXCEEDED]: tr(
-      '设定条数或数值个数超过会员上限',
-      'More entries or stats than your membership allows',
-      'Más entradas o estadísticas de las que permite tu membresía',
-      'Mais entradas ou atributos do que sua assinatura permite',
+      '设定条数或数值个数超过上限',
+      'More entries or stats than your plan allows',
+      'Más entradas o estadísticas de las que permite tu plan',
+      'Mais entradas ou atributos do que seu plano permite',
     ),
     [LOREBOOK_MEMBERSHIP_UNAVAILABLE]: tr(
-      '暂时查不到会员状态，请稍后再试',
-      "Your membership can't be checked right now; try again later",
-      'No se puede comprobar tu membresía ahora; inténtalo más tarde',
-      'Não é possível verificar sua assinatura agora; tente mais tarde',
+      '暂时查不到 Premium 状态，请稍后再试',
+      "Your Premium status can't be checked right now; try again later",
+      'No se puede comprobar tu estado de Premium ahora; inténtalo más tarde',
+      'Não é possível verificar seu status Premium agora; tente mais tarde',
     ),
     [LOREBOOK_UNAVAILABLE]: tr(
       '这个世界观不存在、不是你的，或已不可用',
@@ -199,10 +199,10 @@ export function explainWorldFailure(io: Io, error: UgcFailure): boolean {
         io,
         'dim',
         tr(
-          '升级会员请在 Yomi App 或网页上操作。',
-          'Upgrade your membership in the Yomi app or on the web.',
-          'Mejora tu membresía en la app de Yomi o en la web.',
-          'Faça upgrade da assinatura no app Yomi ou na web.',
+          '开通 Premium 请在 Yomi App 或网页上操作。',
+          'Get Premium in the Yomi app or on the web.',
+          'Consigue Premium en la app de Yomi o en la web.',
+          'Assine o Premium no app Yomi ou na web.',
         ),
       ),
     );
@@ -522,10 +522,10 @@ async function create(context: Context, options: WorldOptions) {
       warn(
         io,
         tr(
-          '世界观数量已达会员上限，不能再建。',
-          'You have made as many Worlds as your membership allows.',
-          'Ya creaste tantos mundos como permite tu membresía.',
-          'Você já criou tantos mundos quanto sua assinatura permite.',
+          '世界观数量已达上限，不能再建。',
+          'You have made as many Worlds as your plan allows.',
+          'Ya creaste tantos mundos como permite tu plan.',
+          'Você já criou tantos mundos quanto seu plano permite.',
         ),
       );
       return;
@@ -855,7 +855,7 @@ description: |                          # required, ≤ 500
 visibility: public                      # public | private (a public character binds public Worlds only)
 core_setting: |                         # required, ≤ 6000 (CJK counts 4): what is always true
   The city floats on brine. Guilds bid for the tide tables every dawn.
-entries:                                # ≤ 100 (your membership may allow fewer)
+entries:                                # ≤ 100 (your plan may allow fewer: yomi world limits)
   - title: The Tide Guild               # required, ≤ 80
     content: |                          # required, ≤ 1000
       Keepers of the tide tables. Their word is law at the docks.
@@ -864,7 +864,7 @@ entries:                                # ≤ 100 (your membership may allow few
     # role_name: Nova
     # pinned: true                      # always in the prompt (pinned total ≤ 4000)
     # hidden: true                      # the model knows it; players don't see it
-stats:                                  # ≤ 8 (your membership may allow fewer)
+stats:                                  # ≤ 8 (your plan may allow fewer)
   - name: Trust                         # required, ≤ 12
     owner: per_character                # player | per_character | world
     min: 0
@@ -908,10 +908,10 @@ function check(context: Context, options: WorldOptions) {
       context.io,
       'green',
       tr(
-        `✓ ${content.name}：本地检查通过（会员额度在 create 时向服务端确认）`,
-        `✓ ${content.name}: local checks passed (membership limits are confirmed with the server at create)`,
-        `✓ ${content.name}: comprobaciones locales superadas (los límites de la membresía se confirman con el servidor en create)`,
-        `✓ ${content.name}: verificações locais aprovadas (os limites da assinatura são confirmados com o servidor em create)`,
+        `✓ ${content.name}：本地检查通过（数量上限在 create 时向服务端确认）`,
+        `✓ ${content.name}: local checks passed (your plan's limits are confirmed with the server at create)`,
+        `✓ ${content.name}: comprobaciones locales superadas (los límites de tu plan se confirman con el servidor en create)`,
+        `✓ ${content.name}: verificações locais aprovadas (os limites do seu plano são confirmados com o servidor em create)`,
       ),
     ),
   );

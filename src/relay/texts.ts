@@ -151,7 +151,7 @@ const zh = {
   freeCharged: (spent: number, hint: string) =>
     `一条按免费发出的回复（或图片）仍被扣了 ${spent} 钻石，relay 已暂停。${hint}`,
   insufficientGems: '钻石不足，请在 Yomi App 或网页充值后再发。',
-  membership: '这项功能需要会员，请在 Yomi App 或网页查看。',
+  membership: '这项功能需要 Premium，请在 Yomi App 或网页查看。',
   rateLimited: (seconds: number) =>
     `发送太快了${seconds ? `，请 ${seconds} 秒后再试` : '，请稍后再试'}。`,
   ageGate: '这个账号暂时不能和该角色在这里聊天（年龄验证或内容分级限制）。',
@@ -388,7 +388,7 @@ const en: RelayTexts = {
   freeCharged: (spent, hint) =>
     `A reply (or picture) sent as free was charged ${spent} gems anyway; the relay is paused. ${hint}`,
   insufficientGems: 'Not enough gems. Top up in the Yomi app or on the web, then send again.',
-  membership: 'This needs a membership; see the Yomi app or the web.',
+  membership: 'This needs Premium; see the Yomi app or the web.',
   rateLimited: (seconds) =>
     `Too fast${seconds ? `; try again in ${seconds} seconds` : '; try again shortly'}.`,
   ageGate: "This account can't chat with that character here (age verification or content rating).",
@@ -624,7 +624,7 @@ const es: RelayTexts = {
     `A una respuesta (o imagen) enviada como gratis se le cobraron ${spent} gemas de todos modos; el relay está en pausa. ${hint}`,
   insufficientGems:
     'No tienes suficientes gemas. Recarga en la app de Yomi o en la web y vuelve a enviarlo.',
-  membership: 'Esto es exclusivo para miembros; consulta la app de Yomi o la web.',
+  membership: 'Esto requiere Premium; consulta la app de Yomi o la web.',
   rateLimited: (seconds) =>
     `Demasiado rápido${seconds ? `; inténtalo de nuevo en ${seconds} segundos` : '; inténtalo de nuevo en un momento'}.`,
   ageGate:
@@ -861,7 +861,7 @@ const pt: RelayTexts = {
   freeCharged: (spent, hint) =>
     `Uma resposta (ou imagem) enviada como grátis teve cobrança de ${spent} gemas mesmo assim; o relay está pausado. ${hint}`,
   insufficientGems: 'Gemas insuficientes. Recarregue no app do Yomi ou na web e envie novamente.',
-  membership: 'Isto é exclusivo para membros; veja no app do Yomi ou na web.',
+  membership: 'Isto requer Premium; veja no app do Yomi ou na web.',
   rateLimited: (seconds) =>
     `Rápido demais${seconds ? `; tente novamente em ${seconds} segundos` : '; tente novamente daqui a pouco'}.`,
   ageGate:

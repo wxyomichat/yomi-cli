@@ -7,7 +7,7 @@ description: | # required, ≤ 500
 visibility: public # public | private (a public character binds public Worlds only)
 core_setting: | # required, ≤ 6000 (CJK counts 4): what is always true
   The city floats on brine. Guilds bid for the tide tables every dawn.
-entries: # ≤ 100 (your membership may allow fewer)
+entries: # ≤ 100 (your plan may allow fewer: yomi world limits)
   - title: The Tide Guild # required, ≤ 80
     content: | # required, ≤ 1000
       Keepers of the tide tables. Their word is law at the docks.
@@ -16,7 +16,7 @@ entries: # ≤ 100 (your membership may allow fewer)
     # role_name: Nova
     # pinned: true                      # always in the prompt (pinned total ≤ 4000)
     # hidden: true                      # the model knows it; players don't see it
-stats: # ≤ 8 (your membership may allow fewer)
+stats: # ≤ 8 (your plan may allow fewer)
   - name: Trust # required, ≤ 12
     owner: per_character # player | per_character | world
     min: 0

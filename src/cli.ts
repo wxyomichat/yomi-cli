@@ -427,7 +427,7 @@ yomi world show <ID> | limits | init [文件] | check -f <文件>
 yomi world create -f <文件> [--dry-run]
 yomi world export <ID> [-o 文件] ;  yomi world edit <ID> -f <文件> [--dry-run] [--confirm-private]
 yomi world visibility <ID> public|private [--confirm-private]
-  世界观（与 App 的世界观编辑器相同）：核心设定、设定条目、数值、可见性。会员决定能建几个、每个多少条设定和数值，
+  世界观（与 App 的世界观编辑器相同）：核心设定、设定条目、数值、可见性。你的方案（免费或 Premium）决定能建几个、每个多少条设定和数值，
   超出时显示服务端的升级提示。编辑先 export 拿到带 id 的文件，改完再 edit（id 不变，聊天里的数值就不会丢）。
   角色绑定世界观：在角色文件里写 world: <ID>，或 create / preview 时加 --world <ID>（--world none 不绑定）。
   --confirm-private  改私密会影响别人的公开作品时，非交互确认
@@ -437,7 +437,7 @@ yomi world show <ID> | limits | init [file] | check -f <file>
 yomi world create -f <file> [--dry-run]
 yomi world export <ID> [-o file] ;  yomi world edit <ID> -f <file> [--dry-run] [--confirm-private]
 yomi world visibility <ID> public|private [--confirm-private]
-  Worlds, as the app's World editor: core setting, entries, stats, visibility. Your membership decides how many
+  Worlds, as the app's World editor: core setting, entries, stats, visibility. Your plan (Free or Premium) decides how many
   Worlds and how many entries and stats each; past that, the server's upgrade note is shown. To edit, export the
   file with its ids, change it, then edit (kept ids keep each stat's value in chats).
   Bind a character to a World with world: <ID> in its file, or --world <ID> on create / preview (--world none: no World).
@@ -449,7 +449,7 @@ yomi world create -f <archivo> [--dry-run]
 yomi world export <ID> [-o archivo] ;  yomi world edit <ID> -f <archivo> [--dry-run] [--confirm-private]
 yomi world visibility <ID> public|private [--confirm-private]
   Mundos, como el editor de mundos de la app: ambientación central, entradas, estadísticas, visibilidad. Tu
-  membresía decide cuántos mundos y cuántas entradas y estadísticas tiene cada uno; al superarlo se muestra el aviso
+  plan (gratis o Premium) decide cuántos mundos y cuántas entradas y estadísticas tiene cada uno; al superarlo se muestra el aviso
   de mejora del servidor. Para editar, exporta el archivo con sus ids, cámbialo y luego usa edit.
   Vincula un personaje con world: <ID> en su archivo, o --world <ID> en create / preview (--world none: sin mundo).
   --confirm-private  Confirma sin interacción cuando hacerlo privado afecta obras públicas de otras personas
@@ -459,8 +459,8 @@ yomi world show <ID> | limits | init [arquivo] | check -f <arquivo>
 yomi world create -f <arquivo> [--dry-run]
 yomi world export <ID> [-o arquivo] ;  yomi world edit <ID> -f <arquivo> [--dry-run] [--confirm-private]
 yomi world visibility <ID> public|private [--confirm-private]
-  Mundos, como o editor de mundos do app: cenário central, entradas, atributos, visibilidade. Sua assinatura
-  decide quantos mundos e quantas entradas e atributos cada um tem; além disso, aparece o aviso de upgrade do
+  Mundos, como o editor de mundos do app: cenário central, entradas, atributos, visibilidade. Seu plano (grátis ou
+  Premium) decide quantos mundos e quantas entradas e atributos cada um tem; além disso, aparece o aviso de upgrade do
   servidor. Para editar, exporte o arquivo com os ids, altere-o e use edit.
   Vincule um personagem com world: <ID> no arquivo, ou --world <ID> em create / preview (--world none: sem mundo).
   --confirm-private  Confirma sem interação quando tornar privado afeta obras públicas de outras pessoas

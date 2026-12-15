@@ -188,16 +188,16 @@ describe('yomi world', () => {
     const third = worldFile(WORLD.replace('Starbrine', 'Third'));
     const full = await run(['world', 'create', '-f', third]);
     expect(full.code).toBe(1);
-    expect(full.err).toContain('世界观数量已达会员上限');
+    expect(full.err).toContain('世界观数量已达上限');
     expect(bodies('lorebook/create')).toHaveLength(sent);
     // A server that counts differently answers 101 with its upgrade dialog.
     mock.world.advertiseUnlimited = true;
     try {
       const refused = await run(['world', 'create', '-f', third]);
       expect(refused.code).toBe(1);
-      expect(refused.err).toContain('世界观数量已达会员上限');
+      expect(refused.err).toContain('世界观数量已达上限');
       expect(refused.out).toContain('You have used every World slot.');
-      expect(refused.out).toContain('升级会员请在 Yomi App 或网页上操作');
+      expect(refused.out).toContain('开通 Premium 请在 Yomi App 或网页上操作');
     } finally {
       mock.world.advertiseUnlimited = false;
     }
@@ -233,7 +233,7 @@ describe('yomi world', () => {
     expect(last('lorebook/set_visibility').confirm).toBe(true);
   });
 
-  it('refuses entries and stats over the membership before sending', async () => {
+  it('refuses entries and stats over the plan limits before sending', async () => {
     mock.world.limits.maxStats = 0;
     const result = await run(['world', 'create', '-f', worldFile()]);
     expect(result.code).toBe(1);

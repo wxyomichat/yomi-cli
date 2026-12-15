@@ -58,7 +58,7 @@ export function worldRoutes(context: MockWorldContext, state: MockWorldState): M
     hard_max_stats: 8,
   });
   const dialog = (body: string) => ({
-    quota_dialog: { title: 'Upgrade to Plus', body, button_text: 'Upgrade' },
+    quota_dialog: { title: 'Upgrade to Premium', body, button_text: 'Upgrade' },
     limits: limits(),
   });
   /** Fills missing ids as the server does (`e_`, `s_`, `t_`). */
@@ -134,7 +134,7 @@ export function worldRoutes(context: MockWorldContext, state: MockWorldState): M
         return fail(
           MEMBER_QUOTA,
           'Server is busy',
-          dialog('Plus raises the entry and stat limits.'),
+          dialog('Premium raises the entry and stat limits.'),
         );
       const world: MockWorld = {
         lorebookId: nextId(),
@@ -155,7 +155,7 @@ export function worldRoutes(context: MockWorldContext, state: MockWorldState): M
         return fail(
           MEMBER_QUOTA,
           'Server is busy',
-          dialog('Plus raises the entry and stat limits.'),
+          dialog('Premium raises the entry and stat limits.'),
         );
       world.content = withIds(content);
       world.version += 1;
