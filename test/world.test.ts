@@ -242,7 +242,7 @@ describe('yomi world', () => {
 });
 
 describe('a character in a World', () => {
-  it('always sends lorebook_id, 0 without a World', async () => {
+  it('leaves lorebook_id out without a World (0 would mean: keep the current binding)', async () => {
     const result = await run([
       'create',
       '-f',
@@ -251,10 +251,18 @@ describe('a character in a World', () => {
       '--dry-run',
     ]);
     expect(result.code, result.err).toBe(0);
-    expect(result.out).toContain('"lorebook_id": 0');
+    expect(result.out).not.toContain('lorebook_id');
+    expect(result.out).not.toContain('allow_own_persona');
+
+    const created = await run(['create', '-f', characterFile(''), '--accept-declaration', '--new']);
+    expect(created.code, created.err).toBe(0);
+    const content = last('npc/create_ugc_character').content as Json;
+    expect(content).not.toHaveProperty('lorebook_id');
+    expect(content).not.toHaveProperty('stat_overrides');
+    expect(content).not.toHaveProperty('personas');
   });
 
-  it('binds a World with roles and starting values, switches and unbinds from the command line', async () => {
+  it('binds a World with roles and starting values, switches it or leaves it out from the command line', async () => {
     const id = await createWorld();
     const key = String((mock.world.worlds.get(id)!.content.stats as Json[])[0].stat_key);
     const bound = characterFile(
@@ -298,7 +306,8 @@ describe('a character in a World', () => {
       '--accept-declaration',
       '--dry-run',
     ]);
-    expect(unbound.out).toContain('"lorebook_id": 0');
+    expect(unbound.code, unbound.err).toBe(0);
+    expect(unbound.out).not.toContain('lorebook_id');
     expect(unbound.out).not.toContain('personas');
   });
 
@@ -346,11 +355,12 @@ describe('a character in a World', () => {
 
 describe('World binding safety', () => {
   // The CLI reports version code 2030000, so the servers treat it as a client that understands World
-  // bindings. Updating a work is a full replace on the server: a request without `lorebook_id` (and
-  // its stat overrides and personas) would silently unbind the World. The CLI only creates works
-  // (create, preview prepare), and both always send the binding. If an update path is ever added,
-  // it must read the current binding and send it back unchanged — with a round-trip test — before
-  // this guard is relaxed.
+  // bindings. Updating a work replaces its content on the server, so an edit could lose a World's
+  // stat overrides and preset personas. The CLI only creates works (create, preview prepare): bound,
+  // they send the whole binding; unbound, they leave lorebook_id out (0 means the same: keep the
+  // current binding; unbinding is its own API, not called by the CLI). If an update path is ever
+  // added, it must read the current binding and send it back unchanged — with a round-trip test —
+  // before this guard is relaxed.
   it('never calls an endpoint that edits an existing character or group chat', () => {
     const root = fileURLToPath(new URL('../src', import.meta.url));
     const files = (readdirSync(root, { recursive: true }) as string[]).filter(

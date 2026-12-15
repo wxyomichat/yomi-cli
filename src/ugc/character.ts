@@ -211,7 +211,9 @@ function voiceContent(spec: CharacterSpec): Json {
  */
 export function worldContent(spec: CharacterSpec): Json {
   const world = spec.world;
-  if (!world) return { lorebook_id: i64('0'), allow_own_persona: true };
+  // No World: leave lorebook_id out. The server reads 0 the same as an absent field (keep the
+  // current binding); unbinding is its own API, which the CLI does not call.
+  if (!world) return {};
   const content: Json = {
     lorebook_id: i64(world.lorebookId),
     allow_own_persona: world.allowOwnPersona,

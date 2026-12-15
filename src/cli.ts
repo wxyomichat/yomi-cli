@@ -429,7 +429,7 @@ yomi world export <ID> [-o 文件] ;  yomi world edit <ID> -f <文件> [--dry-ru
 yomi world visibility <ID> public|private [--confirm-private]
   世界观（与 App 的世界观编辑器相同）：核心设定、设定条目、数值、可见性。会员决定能建几个、每个多少条设定和数值，
   超出时显示服务端的升级提示。编辑先 export 拿到带 id 的文件，改完再 edit（id 不变，聊天里的数值就不会丢）。
-  角色绑定世界观：在角色文件里写 world: <ID>，或 create / preview 时加 --world <ID>（--world none 解绑）。
+  角色绑定世界观：在角色文件里写 world: <ID>，或 create / preview 时加 --world <ID>（--world none 不绑定）。
   --confirm-private  改私密会影响别人的公开作品时，非交互确认
   --confirm-prod     非交互在生产环境运行时明确确认`,
       `yomi world [list] [--public | --favorited] [--query text] [--json]
@@ -440,7 +440,7 @@ yomi world visibility <ID> public|private [--confirm-private]
   Worlds, as the app's World editor: core setting, entries, stats, visibility. Your membership decides how many
   Worlds and how many entries and stats each; past that, the server's upgrade note is shown. To edit, export the
   file with its ids, change it, then edit (kept ids keep each stat's value in chats).
-  Bind a character to a World with world: <ID> in its file, or --world <ID> on create / preview (--world none unbinds).
+  Bind a character to a World with world: <ID> in its file, or --world <ID> on create / preview (--world none: no World).
   --confirm-private  Confirm non-interactively when going private affects other people's public works
   --confirm-prod     Confirm explicitly when running non-interactively in production`,
       `yomi world [list] [--public | --favorited] [--query texto] [--json]
@@ -451,7 +451,7 @@ yomi world visibility <ID> public|private [--confirm-private]
   Mundos, como el editor de mundos de la app: ambientación central, entradas, estadísticas, visibilidad. Tu
   membresía decide cuántos mundos y cuántas entradas y estadísticas tiene cada uno; al superarlo se muestra el aviso
   de mejora del servidor. Para editar, exporta el archivo con sus ids, cámbialo y luego usa edit.
-  Vincula un personaje con world: <ID> en su archivo, o --world <ID> en create / preview (--world none lo desvincula).
+  Vincula un personaje con world: <ID> en su archivo, o --world <ID> en create / preview (--world none: sin mundo).
   --confirm-private  Confirma sin interacción cuando hacerlo privado afecta obras públicas de otras personas
   --confirm-prod     Confirma de forma explícita al ejecutar sin interacción en producción`,
       `yomi world [list] [--public | --favorited] [--query texto] [--json]
@@ -462,7 +462,7 @@ yomi world visibility <ID> public|private [--confirm-private]
   Mundos, como o editor de mundos do app: cenário central, entradas, atributos, visibilidade. Sua assinatura
   decide quantos mundos e quantas entradas e atributos cada um tem; além disso, aparece o aviso de upgrade do
   servidor. Para editar, exporte o arquivo com os ids, altere-o e use edit.
-  Vincule um personagem com world: <ID> no arquivo, ou --world <ID> em create / preview (--world none desvincula).
+  Vincule um personagem com world: <ID> no arquivo, ou --world <ID> em create / preview (--world none: sem mundo).
   --confirm-private  Confirma sem interação quando tornar privado afeta obras públicas de outras pessoas
   --confirm-prod     Confirma explicitamente ao executar sem interação em produção`,
     ),
@@ -943,7 +943,7 @@ function specFrom(values: Values): CharacterSpec {
   if (world !== null) overrides.world = world;
   if (!base) return specFromObject(overrides);
   if (world !== null) {
-    // Bind, switch or unbind from the command line: the file's roles stay with the work; its
+    // Bind, switch or leave out the World from the command line: the file's roles stay with the work; its
     // starting values belong to the World it named, so another World drops them.
     const chosen = specFromObject({ world }).world;
     const kept = base.world;

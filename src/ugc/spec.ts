@@ -42,7 +42,7 @@ export type CharacterSpec = {
   voice: VoiceSpec | null;
   cover: ImageInput | null;
   avatar: ImageInput | null;
-  /** The World the character plays in (`world`); null: none (sent as `lorebook_id` 0). */
+  /** The World the character plays in (`world`); null: none (`lorebook_id` left out). */
   world: WorldBinding | null;
 };
 

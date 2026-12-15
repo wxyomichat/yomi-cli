@@ -1266,9 +1266,8 @@ export async function startMockServer(options: { port?: number } = {}): Promise<
           },
         });
       if (content.declaration_accepted !== true) return fail(400, 'declaration');
-      // A 2.3.0 client always sends lorebook_id (0: none); a bound World must be one it may use.
-      const lorebookId = String(content.lorebook_id ?? '');
-      if (lorebookId === '' || lorebookId === 'undefined') return fail(400, 'lorebook_id missing');
+      // No lorebook_id (or 0, read the same way): no World. A bound World must be one it may use.
+      const lorebookId = String(content.lorebook_id ?? '0');
       if (lorebookId !== '0') {
         const bound = world.worlds.get(lorebookId);
         if (!bound || (content.visibility === 1 && bound.content.visibility === 2))
@@ -1325,8 +1324,7 @@ export async function startMockServer(options: { port?: number } = {}): Promise<
       const character = (body.character ?? {}) as Json;
       const content = (character.content ?? {}) as Json;
       const npcId = character.preview_npc_id ? String(character.preview_npc_id) : nextId();
-      const lorebookId = String(content.lorebook_id ?? '');
-      if (lorebookId === '' || lorebookId === 'undefined') return fail(400, 'lorebook_id missing');
+      const lorebookId = String(content.lorebook_id ?? '0');
       if (lorebookId !== '0' && !world.worlds.has(lorebookId))
         return fail(1505011041, 'Server is busy');
       const preview: Preview = {

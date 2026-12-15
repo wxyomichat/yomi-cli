@@ -97,7 +97,7 @@ npm 包 `@yomichat/cli` 只含 `dist/`（不含 mock 和 source map）、`docs/`
 
 输出语言：中文、英文、西班牙语或葡萄牙语（巴西），包括提示、进度、错误、帮助、登录时的确认，以及 relay 发到聊天平台的消息。按顺序取 `--lang zh|en|es|pt`、`YOMI_LANG`、系统语言（`LC_ALL` → `LC_MESSAGES` → `LANG` → 运行时报告的区域设置）：以 `zh` 开头为中文，`es` 开头为西班牙语，`pt` 开头为葡萄牙语，其余（包括没有设置）为英文。服务端只有中文和英文，所以 `sys_language` 在中文时是 `zh-Hans`，其余都是 `en`。服务端返回的文字（模型和风格名、声音名、错误信息、服务端注入的合规提示）按服务端给的原样显示。
 
-字段选项可覆盖文件中的值：`--name --gender --description --opening --background --visibility --voice --tag（可重复）--cover --avatar`。
+字段选项可覆盖文件中的值：`--name --gender --description --opening --background --visibility --voice --tag（可重复）--cover --avatar --world`。`--world <ID>` 换一个世界观（换了 ID 时丢掉文件里的 `stat_overrides`），`--world none` 不绑定。
 
 ## 角色文件
 
@@ -144,7 +144,7 @@ YAML 或 JSON，见 [examples/character.yaml](examples/character.yaml)（英文�
 - `export` 导出的文件带条目和数值的 ID，改完用 `edit` 提交就会保留它们；从文件里删掉的数值会先提示。
 - 公开角色只能绑定公开世界观。
 
-角色文件里写 `world:` 绑定世界观，`create` 和 `preview` 每次都带上（没绑定时发送 0），所以绑定不会因为重新提交而丢失。`preview` 开场显示绑定的世界观、预设身份和起始数值；聊天中经长连接（业务类型 8）收到数值变化时显示 `◆ 名称 旧值 → 新值（原因）`，`/stats` 查看当前数值。数值是否在预演中结算由服务端决定。
+角色文件里写 `world:` 绑定世界观，`create` 和 `preview` 每次都带上完整绑定；没绑定时不发 `lorebook_id`（服务端把 0 当作「保持原绑定」）。`preview` 开场显示绑定的世界观、预设身份和起始数值；聊天中经长连接（业务类型 8）收到数值变化时显示 `◆ 名称 旧值 → 新值（原因）`，`/stats` 查看当前数值。数值是否在预演中结算由服务端决定。
 
 ## AI 生成（花钻石）
 
@@ -202,6 +202,7 @@ YAML 或 JSON，见 [examples/character.yaml](examples/character.yaml)（英文�
 ## 暂不支持
 
 - 群聊（Multi characters）创建与预演：第二步，接口为 `group_chat/*`；群聊绑定世界观也随之暂不支持。
+- 给已有角色解绑世界观（服务端有单独的解绑接口，CLI 暂不支持）。
 - 草稿箱、编辑已有角色（`update_ugc_character`）：已创建的角色不能在 CLI 里换封面、头像或视频，`yomi video` 的结果只在创建时提交。
 - 上传自己的视频作为动态封面或介绍视频（只能用 `yomi video` 生成）。
 - 预演语音播放。
