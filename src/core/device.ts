@@ -9,8 +9,13 @@ export const APP_ID = 50010;
 /** `OSType.WEB`: the gateway accepts 1–3 only, and the CLI signs in as the web does. */
 export const OS_WEB = 3;
 
-/** The web's version code; the gateway gates features on it. */
-export const VERSION_CODE = 1000000;
+/**
+ * The version code the servers gate features on, per platform (`os`): 2030000 is the app's 2.3.0,
+ * the first with Worlds, as the web now sends. The servers can't tell the CLI from the web (same
+ * `os`), so the CLI sees works bound to a World, edits them and chats with their World wherever
+ * the web is let in (`world_client_gate`, the conversation facade's `client_min_version_code`).
+ */
+export const VERSION_CODE = 2030000;
 
 /**
  * The interface language the server writes its text in: `zh-Hans` or `en`, the CLI's own language
