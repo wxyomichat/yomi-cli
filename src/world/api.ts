@@ -10,12 +10,11 @@ import { call, UgcFailure } from '../ugc/api.js';
  * the wire; what is absent reads as empty, and a World without an ID is no World.
  */
 
-// ugc facade codes 101–105 (status_code 1505011xx1).
+// ugc facade codes 101–104 (status_code 1505011xx1); lorebook/* never answers 105.
 export const LOREBOOK_QUOTA_EXCEEDED = '1505011011';
-export const LOREBOOK_MEMBER_QUOTA_EXCEEDED = '1505011021';
+export const LOREBOOK_SCALE_EXCEEDED = '1505011021';
 export const LOREBOOK_MEMBERSHIP_UNAVAILABLE = '1505011031';
 export const LOREBOOK_UNAVAILABLE = '1505011041';
-export const EDIT_CLIENT_UPGRADE_REQUIRED = '1505011051';
 
 /** `ugc_lorebook_base.LorebookEntryScope` (Location reads as World: the app offers no Location). */
 export const EntryScope = { world: 1, location: 2, character: 3 } as const;
@@ -343,7 +342,10 @@ export function contentBody(content: LorebookContent): Json {
 
 // Refusals
 
-/** What a refusal carried beside its code (`limits`, `affected_count`; `quota_dialog` is not shown). */
+/**
+ * What a refusal carried beside its code: `limits` and `affected_count`. Its `quota_dialog` (101–103)
+ * is left out: the CLI explains refusals in its own words.
+ */
 export function refusalDetail(error: UgcFailure) {
   const body = error.body ?? {};
   return {

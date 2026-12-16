@@ -22,6 +22,8 @@ export type MockWorldState = {
   limits: { tier: string; maxLorebooks: number; maxEntries: number; maxStats: number };
   /** `get_limits` says unlimited while create still counts (a server that counts differently). */
   advertiseUnlimited: boolean;
+  /** Saving a work with a World answers 105, as ugc's public World gate does. */
+  gateWorks: boolean;
   /** Stats by entity (NPC or preview NPC). */
   progress: Map<string, Json>;
 };
@@ -33,7 +35,7 @@ export type MockWorldContext = MockGenContext & {
 };
 
 const QUOTA = 1505011011;
-const MEMBER_QUOTA = 1505011021;
+const SCALE_EXCEEDED = 1505011021;
 const UNAVAILABLE = 1505011041;
 
 export function worldState(): MockWorldState {
@@ -42,6 +44,7 @@ export function worldState(): MockWorldState {
     limits: { tier: 'free', maxLorebooks: 2, maxEntries: 30, maxStats: 3 },
     progress: new Map(),
     advertiseUnlimited: false,
+    gateWorks: false,
   };
 }
 
@@ -57,9 +60,14 @@ export function worldRoutes(context: MockWorldContext, state: MockWorldState): M
     hard_max_entries: 100,
     hard_max_stats: 8,
   });
-  // Old Apollo copy, as TEST sent it before quota_dialog was retired: the CLI must not echo it.
+  // `LorebookQuotaDialog`, as ugc sends it with 101–103 (copy from the server's config).
   const dialog = (body: string) => ({
-    quota_dialog: { title: 'Become a Plus member', body, button_text: 'Upgrade' },
+    quota_dialog: {
+      title: 'Mock quota dialog',
+      body,
+      button_text: 'Mock button',
+      button_schema: 'mock://premium',
+    },
     limits: limits(),
   });
   /** Fills missing ids as the server does (`e_`, `s_`, `t_`). */
@@ -130,13 +138,9 @@ export function worldRoutes(context: MockWorldContext, state: MockWorldState): M
       if (!body.client_request_id || !content.name || !content.core_setting)
         return fail(400, 'invalid content');
       if (limits().used_lorebooks >= state.limits.maxLorebooks)
-        return fail(QUOTA, 'Server is busy', dialog('Plus members can create more Worlds.'));
+        return fail(QUOTA, 'Server is busy', dialog('Mock dialog: World count.'));
       if (overScale(content))
-        return fail(
-          MEMBER_QUOTA,
-          'Server is busy',
-          dialog('Plus members get more entries and stats.'),
-        );
+        return fail(SCALE_EXCEEDED, 'Server is busy', dialog('Mock dialog: entries and stats.'));
       const world: MockWorld = {
         lorebookId: nextId(),
         version: 1,
@@ -153,11 +157,7 @@ export function worldRoutes(context: MockWorldContext, state: MockWorldState): M
       if (Number(body.expected_version) !== world.version) return fail(409, 'version changed');
       const content = (body.content ?? {}) as Json;
       if (overScale(content))
-        return fail(
-          MEMBER_QUOTA,
-          'Server is busy',
-          dialog('Plus members get more entries and stats.'),
-        );
+        return fail(SCALE_EXCEEDED, 'Server is busy', dialog('Mock dialog: entries and stats.'));
       world.content = withIds(content);
       world.version += 1;
       return ok({ lorebook: version(world), limits: limits() });

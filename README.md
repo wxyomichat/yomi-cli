@@ -138,7 +138,7 @@ YAML 或 JSON，见 [examples/character.yaml](examples/character.yaml)（英文�
 
 ## 世界观
 
-世界观文件是 YAML 或 JSON，见 [examples/world.yaml](examples/world.yaml)（`yomi world init` 生成）。规则与 App 2.3.0 的世界观编辑器相同：名称 ≤ 50，简介 ≤ 500，核心设定 ≤ 6000（中日韩字符按 4 计），条目标题 ≤ 80、内容 ≤ 1000、关键词 ≤ 10 个，常驻条目合计 ≤ 4000，数值名 ≤ 12、单位 ≤ 4、变化规则 ≤ 200、阈值 ≤ 4。条目和数值个数上限取决于免费或 Premium（`yomi world limits`），世界观个数满了在本地就提示，服务端的额度错误（101 / 102 / 103 / 104 / 105）用 CLI 自己的话说明，不转述服务端的升级弹窗；免费用户世界观个数满了时提示在 App 或网页开通 Premium。
+世界观文件是 YAML 或 JSON，见 [examples/world.yaml](examples/world.yaml)（`yomi world init` 生成）。规则与 App 2.3.0 的世界观编辑器相同：名称 ≤ 50，简介 ≤ 500，核心设定 ≤ 6000（中日韩字符按 4 计），条目标题 ≤ 80、内容 ≤ 1000、关键词 ≤ 10 个，常驻条目合计 ≤ 4000，数值名 ≤ 12、单位 ≤ 4、变化规则 ≤ 200、阈值 ≤ 4。条目和数值个数上限取决于免费或 Premium（`yomi world limits`），世界观个数满了在本地就提示，服务端的额度错误（101 / 102 / 103 / 104）用 CLI 自己的话说明，不显示服务端的弹窗（`quota_dialog`）；免费用户世界观个数满了时提示在 App 或网页开通 Premium。
 
 - 封面必填，2:3（App 为 720×1080），按 `cover` 用途上传审核；`edit` 不写 `cover` 时保留原封面。
 - `export` 导出的文件带条目和数值的 ID，改完用 `edit` 提交就会保留它们；从文件里删掉的数值会先提示。

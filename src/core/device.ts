@@ -12,7 +12,7 @@ export const OS_WEB = 3;
 /**
  * The version code the servers gate features on, per platform (`os`): 2030000 is the app's 2.3.0,
  * the first with Worlds, as the web now sends. The servers can't tell the CLI from the web (same
- * `os`), so the CLI sees works bound to a World, edits them and chats with their World wherever
+ * `os`), so the CLI sees works bound to a World, creates them and chats with their World wherever
  * the web is let in (`world_client_gate`, the conversation facade's `client_min_version_code`).
  */
 export const VERSION_CODE = 2030000;

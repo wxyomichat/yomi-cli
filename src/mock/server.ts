@@ -1269,6 +1269,7 @@ export async function startMockServer(options: { port?: number } = {}): Promise<
       // No lorebook_id (or 0, read the same way): no World. A bound World must be one it may use.
       const lorebookId = String(content.lorebook_id ?? '0');
       if (lorebookId !== '0') {
+        if (world.gateWorks) return fail(1505011051, 'Update the app to edit this work');
         const bound = world.worlds.get(lorebookId);
         if (!bound || (content.visibility === 1 && bound.content.visibility === 2))
           return fail(1505011041, 'Server is busy');

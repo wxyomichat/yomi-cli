@@ -204,15 +204,11 @@ function voiceContent(spec: CharacterSpec): Json {
 }
 
 /**
- * The World binding (`CharacterContent` 18–21) as the 2.3.0 app sends it: `lorebook_id` always
- * (0 when unbound: a newer client never leaves it out, or the server takes the save for an older
- * client's and refuses it once the work has a World), the roles, and the per-character starting
- * values.
+ * The World binding (`CharacterContent` 18–21): with a World, `lorebook_id`, the roles and the
+ * per-character starting values; without one, nothing.
  */
 export function worldContent(spec: CharacterSpec): Json {
   const world = spec.world;
-  // No World: leave lorebook_id out. The server reads 0 the same as an absent field (keep the
-  // current binding); unbinding is its own API, which the CLI does not call.
   if (!world) return {};
   const content: Json = {
     lorebook_id: i64(world.lorebookId),

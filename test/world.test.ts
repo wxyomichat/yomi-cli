@@ -191,14 +191,14 @@ describe('yomi world', () => {
     expect(full.err).toContain('世界观数量已达上限');
     expect(full.out).toContain('开通 Premium 请在 Yomi App 或网页上操作');
     expect(bodies('lorebook/create')).toHaveLength(sent);
-    // A server that counts differently answers 101; its quota_dialog (old copy) is not shown.
+    // A server that counts differently answers 101; its quota_dialog is not shown.
     mock.world.advertiseUnlimited = true;
     try {
       const refused = await run(['world', 'create', '-f', third]);
       expect(refused.code).toBe(1);
       expect(refused.err).toContain('世界观数量已达上限');
       expect(refused.out).toContain('开通 Premium 请在 Yomi App 或网页上操作');
-      expect(refused.out + refused.err).not.toMatch(/Plus/);
+      expect(refused.out + refused.err).not.toMatch(/Mock (quota )?dialog|Mock button/);
 
       // A Premium user at their own limit is not told to get Premium.
       mock.world.limits.tier = 'plus';
@@ -207,7 +207,7 @@ describe('yomi world', () => {
       expect(premium.err).toContain('You have made as many Worlds as your plan allows');
       expect(premium.out).toContain('Plan: Premium');
       expect(premium.out + premium.err).not.toContain('Get Premium');
-      expect(premium.out + premium.err).not.toMatch(/Plus/);
+      expect(premium.out + premium.err).not.toMatch(/Mock (quota )?dialog|Mock button/);
     } finally {
       mock.world.advertiseUnlimited = false;
     }
@@ -327,6 +327,26 @@ describe('a character in a World', () => {
     expect(unbound.code, unbound.err).toBe(0);
     expect(unbound.out).not.toContain('lorebook_id');
     expect(unbound.out).not.toContain('personas');
+  });
+
+  it("shows the server's message for a 105 on save, and does not resend the refused request", async () => {
+    const id = await createWorld();
+    const bound = characterFile(`world: ${id}`);
+    mock.world.gateWorks = true;
+    try {
+      const refused = await run(['create', '-f', bound, '--accept-declaration']);
+      expect(refused.code).toBe(1);
+      expect(refused.err).toContain('提交失败（1505011051）');
+      expect(refused.out).toContain('Update the app to edit this work');
+    } finally {
+      mock.world.gateWorks = false;
+    }
+    const sent = bodies('npc/create_ugc_character');
+    const again = await run(['create', '-f', bound, '--accept-declaration']);
+    expect(again.code, again.err).toBe(0);
+    const resent = bodies('npc/create_ugc_character');
+    expect(resent).toHaveLength(sent.length + 1);
+    expect(resent.at(-1)!.client_request_id).not.toBe(sent.at(-1)!.client_request_id);
   });
 
   it('checks starting values against the World before anything is uploaded', async () => {

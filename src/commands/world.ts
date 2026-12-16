@@ -9,7 +9,6 @@ import { SpecError } from '../ugc/spec.js';
 import {
   type CreationLimits,
   createLorebook,
-  EDIT_CLIENT_UPGRADE_REQUIRED,
   EntryScope,
   getEditableLorebook,
   getLimits,
@@ -18,7 +17,7 @@ import {
   ListSource,
   listLorebooks,
   listMyLorebooks,
-  LOREBOOK_MEMBER_QUOTA_EXCEEDED,
+  LOREBOOK_SCALE_EXCEEDED,
   LOREBOOK_MEMBERSHIP_UNAVAILABLE,
   LOREBOOK_QUOTA_EXCEEDED,
   LOREBOOK_UNAVAILABLE,
@@ -153,9 +152,9 @@ function getPremium() {
 }
 
 /**
- * Says what a World refusal means, in the CLI's own words: the server's `quota_dialog` is not
- * shown (it is being retired, and its copy predates the Premium name). The Premium hint goes only
- * to a free user over the World count; `known` is what `get_limits` said before the call.
+ * Says what a World refusal means, in the CLI's own words; the server's `quota_dialog` is not
+ * shown. The Premium hint goes only to a free user over the World count; `known` is what
+ * `get_limits` said before the call.
  */
 export function explainWorldFailure(
   io: Io,
@@ -170,7 +169,7 @@ export function explainWorldFailure(
       'Ya creaste tantos mundos como permite tu plan',
       'Você já criou tantos mundos quanto seu plano permite',
     ),
-    [LOREBOOK_MEMBER_QUOTA_EXCEEDED]: tr(
+    [LOREBOOK_SCALE_EXCEEDED]: tr(
       '条目或数值个数超过上限',
       'More entries or stats than your plan allows',
       'Más entradas o estadísticas de las que permite tu plan',
@@ -187,12 +186,6 @@ export function explainWorldFailure(
       "This World doesn't exist, isn't yours, or is no longer available",
       'Este mundo no existe, no es tuyo o ya no está disponible',
       'Este mundo não existe, não é seu ou não está mais disponível',
-    ),
-    [EDIT_CLIENT_UPGRADE_REQUIRED]: tr(
-      '服务端认为这个客户端太旧，不能编辑带世界观的作品；请升级 yomi',
-      'The server takes this client for one too old to edit works with a World; update yomi',
-      'El servidor considera este cliente demasiado antiguo para editar obras con un mundo; actualiza yomi',
-      'O servidor considera este cliente antigo demais para editar obras com um mundo; atualize o yomi',
     ),
     '409': tr(
       '世界观已在别处被修改，请重新导出后再改',
