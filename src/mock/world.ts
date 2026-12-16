@@ -57,8 +57,9 @@ export function worldRoutes(context: MockWorldContext, state: MockWorldState): M
     hard_max_entries: 100,
     hard_max_stats: 8,
   });
+  // Old Apollo copy, as TEST sent it before quota_dialog was retired: the CLI must not echo it.
   const dialog = (body: string) => ({
-    quota_dialog: { title: 'Upgrade to Premium', body, button_text: 'Upgrade' },
+    quota_dialog: { title: 'Become a Plus member', body, button_text: 'Upgrade' },
     limits: limits(),
   });
   /** Fills missing ids as the server does (`e_`, `s_`, `t_`). */
@@ -129,12 +130,12 @@ export function worldRoutes(context: MockWorldContext, state: MockWorldState): M
       if (!body.client_request_id || !content.name || !content.core_setting)
         return fail(400, 'invalid content');
       if (limits().used_lorebooks >= state.limits.maxLorebooks)
-        return fail(QUOTA, 'Server is busy', dialog('You have used every World slot.'));
+        return fail(QUOTA, 'Server is busy', dialog('Plus members can create more Worlds.'));
       if (overScale(content))
         return fail(
           MEMBER_QUOTA,
           'Server is busy',
-          dialog('Premium raises the entry and stat limits.'),
+          dialog('Plus members get more entries and stats.'),
         );
       const world: MockWorld = {
         lorebookId: nextId(),
@@ -155,7 +156,7 @@ export function worldRoutes(context: MockWorldContext, state: MockWorldState): M
         return fail(
           MEMBER_QUOTA,
           'Server is busy',
-          dialog('Premium raises the entry and stat limits.'),
+          dialog('Plus members get more entries and stats.'),
         );
       world.content = withIds(content);
       world.version += 1;

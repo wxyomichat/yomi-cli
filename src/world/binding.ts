@@ -75,7 +75,7 @@ export function unavailableMessage(lorebookId: string) {
 export function describeBinding(world: WorldBinding, reference: LorebookReference): string[] {
   const lines = [
     tr(
-      `世界观：${world.lorebookId}（${reference.entryCount} 条设定、${reference.statCount} 个数值）`,
+      `世界观：${world.lorebookId}（${reference.entryCount} 个条目、${reference.statCount} 个数值）`,
       `World: ${world.lorebookId} (${reference.entryCount} entries, ${reference.statCount} stats)`,
       `Mundo: ${world.lorebookId} (${reference.entryCount} entradas, ${reference.statCount} estadísticas)`,
       `Mundo: ${world.lorebookId} (${reference.entryCount} entradas, ${reference.statCount} atributos)`,
@@ -84,7 +84,7 @@ export function describeBinding(world: WorldBinding, reference: LorebookReferenc
   if (world.personas.length)
     lines.push(
       tr(
-        `玩家可扮演：${world.personas.map((p) => p.identity + (p.isDefault ? '（默认）' : '')).join('、')}${world.allowOwnPersona ? '，或自己的人设' : ''}`,
+        `玩家身份：${world.personas.map((p) => p.identity + (p.isDefault ? '（默认）' : '')).join('、')}${world.allowOwnPersona ? '，或自己的人设' : ''}`,
         `The player can play: ${world.personas.map((p) => p.identity + (p.isDefault ? ' (default)' : '')).join(', ')}${world.allowOwnPersona ? ', or their own persona' : ''}`,
         `El jugador puede interpretar: ${world.personas.map((p) => p.identity + (p.isDefault ? ' (predeterminado)' : '')).join(', ')}${world.allowOwnPersona ? ', o su propia persona' : ''}`,
         `O jogador pode interpretar: ${world.personas.map((p) => p.identity + (p.isDefault ? ' (padrão)' : '')).join(', ')}${world.allowOwnPersona ? ', ou a própria persona' : ''}`,

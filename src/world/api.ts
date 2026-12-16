@@ -100,8 +100,6 @@ export type CreationLimits = {
   hardMaxStats: number;
 };
 
-export type QuotaDialog = { title: string; body: string; buttonText: string };
-
 export type LorebookVersion = {
   lorebookId: string;
   version: string;
@@ -241,12 +239,6 @@ export function parseLimits(value: unknown): CreationLimits | null {
 export const limitsFull = (limits: CreationLimits | null) =>
   !!limits && limits.maxLorebooks >= 0 && limits.usedLorebooks >= limits.maxLorebooks;
 
-export function parseQuotaDialog(value: unknown): QuotaDialog | null {
-  const raw = optionalObject(value);
-  if (!str(raw.title) && !str(raw.body)) return null;
-  return { title: str(raw.title), body: str(raw.body), buttonText: str(raw.button_text) };
-}
-
 export function parseVersion(value: unknown): LorebookVersion | null {
   const raw = optionalObject(value);
   const lorebookId = idOf(raw.lorebook_id);
@@ -351,11 +343,10 @@ export function contentBody(content: LorebookContent): Json {
 
 // Refusals
 
-/** What a refusal carried beside its code (`quota_dialog`, `limits`, `affected_count`). */
+/** What a refusal carried beside its code (`limits`, `affected_count`; `quota_dialog` is not shown). */
 export function refusalDetail(error: UgcFailure) {
   const body = error.body ?? {};
   return {
-    quotaDialog: parseQuotaDialog(body.quota_dialog),
     limits: parseLimits(body.limits),
     affectedCount: int(body.affected_count, 0),
   };

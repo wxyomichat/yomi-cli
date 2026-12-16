@@ -445,7 +445,7 @@ export function validateWorld(content: LorebookContent, limits: CreationLimits |
   if (content.entries.length > maxEntries)
     problems.push(
       tr(
-        `条目最多 ${maxEntries} 条（现在 ${content.entries.length}）`,
+        `条目最多 ${maxEntries} 个（现在 ${content.entries.length}）`,
         `At most ${maxEntries} entries (now ${content.entries.length})`,
         `Como máximo ${maxEntries} entradas (ahora ${content.entries.length})`,
         `No máximo ${maxEntries} entradas (agora ${content.entries.length})`,

@@ -97,7 +97,7 @@ function limitsLine(limits: CreationLimits) {
           `${limits.usedLorebooks} de ${limits.maxLorebooks} criados`,
         );
   return tr(
-    `方案：${tier}${limits.isTrial ? '（试用）' : ''}　世界观：${count}　每个最多 ${limits.maxEntries} 条设定、${limits.maxStats} 个数值`,
+    `方案：${tier}${limits.isTrial ? '（试用）' : ''}　世界观：${count}　每个最多 ${limits.maxEntries} 个条目、${limits.maxStats} 个数值`,
     `Plan: ${tier}${limits.isTrial ? ' (trial)' : ''}  Worlds: ${count}  Each: up to ${limits.maxEntries} entries, ${limits.maxStats} stats`,
     `Plan: ${tier}${limits.isTrial ? ' (prueba)' : ''}  Mundos: ${count}  Cada uno: hasta ${limits.maxEntries} entradas, ${limits.maxStats} estadísticas`,
     `Plano: ${tier}${limits.isTrial ? ' (teste)' : ''}  Mundos: ${count}  Cada um: até ${limits.maxEntries} entradas, ${limits.maxStats} atributos`,
@@ -109,7 +109,7 @@ function briefLine(io: Io, brief: LorebookBrief) {
     visibilityLabel(brief.visibility),
     reviewLabel(brief.reviewState),
     tr(
-      `${brief.entryCount} 条设定`,
+      `${brief.entryCount} 个条目`,
       `${brief.entryCount} entries`,
       `${brief.entryCount} entradas`,
       `${brief.entryCount} entradas`,
@@ -142,8 +142,26 @@ function briefLine(io: Io, brief: LorebookBrief) {
   );
 }
 
-/** Says what a World refusal means, with the server's upgrade dialog when it sent one. */
-export function explainWorldFailure(io: Io, error: UgcFailure): boolean {
+/** The Premium hint, for a free user who has made as many Worlds as the free plan allows. */
+function getPremium() {
+  return tr(
+    '开通 Premium 请在 Yomi App 或网页上操作。',
+    'Get Premium in the Yomi app or on the web.',
+    'Obtén Premium en la app de Yomi o en la web.',
+    'Assine o Premium no app Yomi ou na web.',
+  );
+}
+
+/**
+ * Says what a World refusal means, in the CLI's own words: the server's `quota_dialog` is not
+ * shown (it is being retired, and its copy predates the Premium name). The Premium hint goes only
+ * to a free user over the World count; `known` is what `get_limits` said before the call.
+ */
+export function explainWorldFailure(
+  io: Io,
+  error: UgcFailure,
+  known: CreationLimits | null = null,
+): boolean {
   const detail = refusalDetail(error);
   const lines: Record<string, string> = {
     [LOREBOOK_QUOTA_EXCEEDED]: tr(
@@ -153,7 +171,7 @@ export function explainWorldFailure(io: Io, error: UgcFailure): boolean {
       'Você já criou tantos mundos quanto seu plano permite',
     ),
     [LOREBOOK_MEMBER_QUOTA_EXCEEDED]: tr(
-      '设定条数或数值个数超过上限',
+      '条目或数值个数超过上限',
       'More entries or stats than your plan allows',
       'Más entradas o estadísticas de las que permite tu plan',
       'Mais entradas ou atributos do que seu plano permite',
@@ -184,28 +202,13 @@ export function explainWorldFailure(io: Io, error: UgcFailure): boolean {
     ),
   };
   const line = lines[error.code];
-  if (!line && !detail.quotaDialog) return false;
+  if (!line) return false;
   process.exitCode = 1;
-  warn(io, line ?? detail.quotaDialog!.title);
-  if (detail.quotaDialog) {
-    if (line && detail.quotaDialog.title) say(io, paint(io, 'bold', detail.quotaDialog.title));
-    if (detail.quotaDialog.body) say(io, detail.quotaDialog.body);
-  }
+  warn(io, line);
   if (detail.limits) say(io, paint(io, 'dim', limitsLine(detail.limits)));
-  if (error.code === LOREBOOK_QUOTA_EXCEEDED || error.code === LOREBOOK_MEMBER_QUOTA_EXCEEDED)
-    say(
-      io,
-      paint(
-        io,
-        'dim',
-        tr(
-          '开通 Premium 请在 Yomi App 或网页上操作。',
-          'Get Premium in the Yomi app or on the web.',
-          'Consigue Premium en la app de Yomi o en la web.',
-          'Assine o Premium no app Yomi ou na web.',
-        ),
-      ),
-    );
+  const tier = (detail.limits ?? known)?.membershipTier;
+  if (error.code === LOREBOOK_QUOTA_EXCEEDED && tier === 'free')
+    say(io, paint(io, 'dim', getPremium()));
   return true;
 }
 
@@ -331,7 +334,7 @@ function printWorld(io: Io, version: LorebookVersion) {
       io,
       'bold',
       tr(
-        `设定条目（${content.entries.length}）`,
+        `条目（${content.entries.length}）`,
         `Entries (${content.entries.length})`,
         `Entradas (${content.entries.length})`,
         `Entradas (${content.entries.length})`,
@@ -454,7 +457,7 @@ async function show(context: Context, id: string, options: WorldOptions) {
         io,
         'dim',
         tr(
-          `另有 ${view.hiddenEntryCount} 条隐藏设定`,
+          `另有 ${view.hiddenEntryCount} 个隐藏条目`,
           `${view.hiddenEntryCount} more entries are hidden`,
           `${view.hiddenEntryCount} entradas más están ocultas`,
           `${view.hiddenEntryCount} entradas a mais estão ocultas`,
@@ -528,6 +531,7 @@ async function create(context: Context, options: WorldOptions) {
           'Você já criou tantos mundos quanto seu plano permite.',
         ),
       );
+      if (limits.membershipTier === 'free') say(io, paint(io, 'dim', getPremium()));
       return;
     }
     checked(content, limits);
@@ -584,7 +588,7 @@ async function create(context: Context, options: WorldOptions) {
       );
     }
   } catch (error) {
-    if (error instanceof UgcFailure && explainWorldFailure(io, error)) return;
+    if (error instanceof UgcFailure && explainWorldFailure(io, error, limits)) return;
     throw error;
   }
 }

@@ -427,7 +427,7 @@ yomi world show <ID> | limits | init [文件] | check -f <文件>
 yomi world create -f <文件> [--dry-run]
 yomi world export <ID> [-o 文件] ;  yomi world edit <ID> -f <文件> [--dry-run] [--confirm-private]
 yomi world visibility <ID> public|private [--confirm-private]
-  世界观（与 App 的世界观编辑器相同）：核心设定、设定条目、数值、可见性。你的方案（免费或 Premium）决定能建几个、每个多少条设定和数值，
+  世界观（与 App 的世界观编辑器相同）：核心设定、设定条目、数值、可见性。你的方案（免费或 Premium）决定能建几个、每个多少条目和数值，
   超出时显示服务端的升级提示。编辑先 export 拿到带 id 的文件，改完再 edit（id 不变，聊天里的数值就不会丢）。
   角色绑定世界观：在角色文件里写 world: <ID>，或 create / preview 时加 --world <ID>（--world none 不绑定）。
   --confirm-private  改私密会影响别人的公开作品时，非交互确认

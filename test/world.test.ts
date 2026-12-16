@@ -181,7 +181,7 @@ describe('yomi world', () => {
     expect(shown.out).toMatch(/Trust .*\[s_\w+\] 每个角色各一份/);
   });
 
-  it('stops before sending when every World slot is taken, and shows the server dialog on 101', async () => {
+  it('stops before sending when every World slot is taken; only a free user hears about Premium', async () => {
     await createWorld();
     await createWorld(WORLD.replace('Starbrine Harbour', 'Second'));
     const sent = bodies('lorebook/create').length;
@@ -189,18 +189,35 @@ describe('yomi world', () => {
     const full = await run(['world', 'create', '-f', third]);
     expect(full.code).toBe(1);
     expect(full.err).toContain('世界观数量已达上限');
+    expect(full.out).toContain('开通 Premium 请在 Yomi App 或网页上操作');
     expect(bodies('lorebook/create')).toHaveLength(sent);
-    // A server that counts differently answers 101 with its upgrade dialog.
+    // A server that counts differently answers 101; its quota_dialog (old copy) is not shown.
     mock.world.advertiseUnlimited = true;
     try {
       const refused = await run(['world', 'create', '-f', third]);
       expect(refused.code).toBe(1);
       expect(refused.err).toContain('世界观数量已达上限');
-      expect(refused.out).toContain('You have used every World slot.');
       expect(refused.out).toContain('开通 Premium 请在 Yomi App 或网页上操作');
+      expect(refused.out + refused.err).not.toMatch(/Plus/);
+
+      // A Premium user at their own limit is not told to get Premium.
+      mock.world.limits.tier = 'plus';
+      const premium = await run(['world', 'create', '-f', third, '--lang', 'en']);
+      expect(premium.code).toBe(1);
+      expect(premium.err).toContain('You have made as many Worlds as your plan allows');
+      expect(premium.out).toContain('Plan: Premium');
+      expect(premium.out + premium.err).not.toContain('Get Premium');
+      expect(premium.out + premium.err).not.toMatch(/Plus/);
     } finally {
       mock.world.advertiseUnlimited = false;
     }
+    // The local refusal (get_limits says full) follows the same rule.
+    const premiumFull = await run(['world', 'create', '-f', third, '--lang', 'en']);
+    expect(premiumFull.err).toContain('You have made as many Worlds as your plan allows.');
+    expect(premiumFull.out).not.toContain('Get Premium');
+    mock.world.limits.tier = 'free';
+    const freeAgain = await run(['world', 'create', '-f', third, '--lang', 'en']);
+    expect(freeAgain.out).toContain('Get Premium in the Yomi app or on the web.');
   });
 
   it('keeps entry and stat ids through export and edit, and confirms going private', async () => {
@@ -238,6 +255,7 @@ describe('yomi world', () => {
     const result = await run(['world', 'create', '-f', worldFile()]);
     expect(result.code).toBe(1);
     expect(result.err).toContain('数值最多 0 个');
+    expect(result.out + result.err).not.toContain('Premium 请');
   });
 });
 
@@ -345,7 +363,7 @@ describe('a character in a World', () => {
       '你好',
     ]);
     expect(result.code, result.err).toBe(0);
-    expect(result.out).toContain(`世界观：${id}（2 条设定、1 个数值）`);
+    expect(result.out).toContain(`世界观：${id}（2 个条目、1 个数值）`);
     expect(result.out).toContain('起始数值：Trust 20');
     expect(result.out).toContain('◆ Trust 20 → 25（她更信任你了一点。）');
     const character = last('ugc/prepare_ugc_preview').character as Json;
