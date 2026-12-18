@@ -71,7 +71,7 @@ stats:
 
 function worldFile(text = WORLD) {
   const folder = mkdtempSync(join(tmpdir(), 'yomi-world-file-'));
-  writeFileSync(join(folder, 'world-cover.png'), solidPng(360, 540, [20, 60, 90]));
+  writeFileSync(join(folder, 'world-cover.png'), solidPng(360, 720, [20, 60, 90]));
   const path = join(folder, 'world.yaml');
   writeFileSync(path, text);
   return path;

@@ -114,6 +114,12 @@ describe('pictures', () => {
     });
     expect(loadImage(join(dir, 'square.png'), 'avatar').sha256).toMatch(/^[0-9a-f]{64}$/);
     expect(() => loadImage(join(dir, 'square.png'), 'cover')).toThrow('1:2');
+    expect(loadImage(join(dir, 'cover.png'), 'worldCover')).toMatchObject({
+      width: 360,
+      height: 720,
+      mime: 'image/png',
+    });
+    expect(() => loadImage(join(dir, 'square.png'), 'worldCover')).toThrow('1:2');
     expect(() => loadImage(join(dir, 'missing.png'), 'avatar')).toThrow('找不到文件');
   });
 });

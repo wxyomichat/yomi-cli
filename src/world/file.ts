@@ -192,10 +192,10 @@ function coverOf(value: unknown, base: string, problems: string[]): ImageRef | s
   }
   problems.push(
     tr(
-      'cover 只能是本地图片路径（2:3），或只含 upload_id / asset_id 之一的对象',
-      'cover must be a local image path (2:3), or an object with only one of upload_id / asset_id',
-      'cover debe ser una ruta de imagen local (2:3), o un objeto con solo uno de upload_id / asset_id',
-      'cover deve ser um caminho de imagem local (2:3), ou um objeto com apenas um de upload_id / asset_id',
+      'cover 只能是本地图片路径（1:2），或只含 upload_id / asset_id 之一的对象',
+      'cover must be a local image path (1:2), or an object with only one of upload_id / asset_id',
+      'cover debe ser una ruta de imagen local (1:2), o un objeto con solo uno de upload_id / asset_id',
+      'cover deve ser um caminho de imagem local (1:2), ou um objeto com apenas um de upload_id / asset_id',
     ),
   );
   return null;

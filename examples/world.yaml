@@ -1,7 +1,7 @@
 # A World: yomi world check -f world.yaml, then yomi world create -f world.yaml
 # Characters bind it with  world: <ID>  in their file. Field rules are the app's World editor.
 name: Starbrine Harbour # required, ≤ 50
-cover: ./world-cover.png # required at create: a 2:3 image (720×1080 in the app)
+cover: ./world-cover.png # required at create: a 1:2 image (1024×2048 in the app)
 description: | # required, ≤ 500
   A salt-wind port city where the tide decides who rules.
 visibility: public # public | private (a public character binds public Worlds only)

@@ -81,7 +81,7 @@ voice: REPLACE_WITH_VOICE_ID   # 必填（yomi voices 查看）；也可混合�
 #     - { id: VOICE_B, weight: 30 }
 #   pitch: 1.0                 # 0.5–1.5
 #   speed: 1.0                 # 0.5–1.5
-cover: ./cover.png             # 必填，形象图 1:2（App 为 720×1440），JPEG/PNG/WebP ≤ 20 MB
+cover: ./cover.png             # 必填，形象图 1:2（App 为 1024×2048），JPEG/PNG/WebP ≤ 20 MB
 avatar: ./avatar.png           # 必填，头像 1:1（App 为 512×512）
 `;
 
@@ -105,7 +105,7 @@ voice: REPLACE_WITH_VOICE_ID   # required (see yomi voices); voices can also be 
 #     - { id: VOICE_B, weight: 30 }
 #   pitch: 1.0                 # 0.5–1.5
 #   speed: 1.0                 # 0.5–1.5
-cover: ./cover.png             # required, cover image 1:2 (720×1440 in the app), JPEG/PNG/WebP ≤ 20 MB
+cover: ./cover.png             # required, cover image 1:2 (1024×2048 in the app), JPEG/PNG/WebP ≤ 20 MB
 avatar: ./avatar.png           # required, avatar 1:1 (512×512 in the app)
 `;
 
@@ -129,7 +129,7 @@ voice: REPLACE_WITH_VOICE_ID   # obligatorio (consulta yomi voices); también se
 #     - { id: VOICE_B, weight: 30 }
 #   pitch: 1.0                 # 0.5–1.5
 #   speed: 1.0                 # 0.5–1.5
-cover: ./cover.png             # obligatorio, imagen de portada 1:2 (720×1440 en la app), JPEG/PNG/WebP ≤ 20 MB
+cover: ./cover.png             # obligatorio, imagen de portada 1:2 (1024×2048 en la app), JPEG/PNG/WebP ≤ 20 MB
 avatar: ./avatar.png           # obligatorio, avatar 1:1 (512×512 en la app)
 `;
 
@@ -153,7 +153,7 @@ voice: REPLACE_WITH_VOICE_ID   # obrigatório (veja yomi voices); também é pos
 #     - { id: VOICE_B, weight: 30 }
 #   pitch: 1.0                 # 0.5–1.5
 #   speed: 1.0                 # 0.5–1.5
-cover: ./cover.png             # obrigatório, imagem de capa 1:2 (720×1440 no app), JPEG/PNG/WebP ≤ 20 MB
+cover: ./cover.png             # obrigatório, imagem de capa 1:2 (1024×2048 no app), JPEG/PNG/WebP ≤ 20 MB
 avatar: ./avatar.png           # obrigatório, avatar 1:1 (512×512 no app)
 `;
 

@@ -231,7 +231,7 @@ function requireFile(options: WorldOptions) {
   return loadWorldFile(options.file);
 }
 
-/** A cover given as a file: checked (2:3) and uploaded for review, as the app's World editor. */
+/** A cover given as a file: checked (1:2) and uploaded for review, as the app's World editor. */
 async function resolveCover(context: Context, content: LorebookContent) {
   if (!content.coverFile) return;
   const label = tr('世界观封面', 'World cover', 'portada del mundo', 'capa do mundo');
@@ -486,10 +486,10 @@ async function create(context: Context, options: WorldOptions) {
   if (!content.cover && !content.coverFile)
     throw new SpecError([
       tr(
-        '缺少封面 cover（2:3 图片，App 用 720×1080）',
-        'Missing cover (a 2:3 image; the app uses 720×1080)',
-        'Falta la portada cover (una imagen 2:3; la app usa 720×1080)',
-        'Falta a capa cover (uma imagem 2:3; o app usa 720×1080)',
+        '缺少封面 cover（1:2 图片，App 用 1024×2048）',
+        'Missing cover (a 1:2 image; the app uses 1024×2048)',
+        'Falta la portada cover (una imagen 1:2; la app usa 1024×2048)',
+        'Falta a capa cover (uma imagem 1:2; o app usa 1024×2048)',
       ),
     ]);
   if (content.coverFile) loadImage(content.coverFile, 'worldCover');
@@ -846,7 +846,7 @@ async function limits(context: Context, options: WorldOptions) {
 const TEMPLATE = `# A World: yomi world check -f world.yaml, then yomi world create -f world.yaml
 # Characters bind it with  world: <ID>  in their file. Field rules are the app's World editor.
 name: Starbrine Harbour                 # required, ≤ 50
-cover: ./world-cover.png                # required at create: a 2:3 image (720×1080 in the app)
+cover: ./world-cover.png                # required at create: a 1:2 image (1024×2048 in the app)
 description: |                          # required, ≤ 500
   A salt-wind port city where the tide decides who rules.
 visibility: public                      # public | private (a public character binds public Worlds only)

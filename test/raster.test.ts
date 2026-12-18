@@ -15,7 +15,7 @@ import { solidPngBytes } from '../src/mock/gen/png.js';
 import { solidPng } from './helpers/png.js';
 
 /**
- * The raster helpers that turn a generated picture into the app's cover (1:2, 720×1440), avatar
+ * The raster helpers that turn a generated picture into the app's cover (1:2, 1024×2048), avatar
  * (1:1, 512×512) and video frame (9:16, 720×1280) JPEGs, in plain JavaScript.
  */
 
@@ -145,12 +145,12 @@ describe('raster', () => {
   });
 
   it('prepares the app sizes as JPEG', () => {
-    expect(PREPARED.cover).toMatchObject({ ratio: 0.5, width: 720, height: 1440 });
+    expect(PREPARED.cover).toMatchObject({ ratio: 0.5, width: 1024, height: 2048 });
     expect(PREPARED.avatar).toMatchObject({ ratio: 1, width: 512, height: 512 });
     expect(PREPARED.videoFrame).toMatchObject({ ratio: 9 / 16, width: 720, height: 1280 });
     const source = solidPngBytes(180, 320, [30, 160, 90]);
     for (const [use, width, height] of [
-      ['cover', 720, 1440],
+      ['cover', 1024, 2048],
       ['avatar', 512, 512],
       ['videoFrame', 720, 1280],
     ] as const) {

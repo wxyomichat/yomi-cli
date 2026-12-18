@@ -251,8 +251,8 @@ describe('yomi image', () => {
     });
     expect(sniffImage(readFileSync(cover))).toMatchObject({
       mime: 'image/jpeg',
-      width: 720,
-      height: 1440,
+      width: 1024,
+      height: 2048,
     });
     expect(sniffImage(readFileSync(avatar))).toMatchObject({ width: 512, height: 512 });
     // The character file keeps its comments and order; the paths are relative to it.
@@ -267,7 +267,7 @@ describe('yomi image', () => {
     expect(spec.cover).toEqual({ kind: 'file', path: cover });
     expect(spec.avatar).toEqual({ kind: 'file', path: avatar });
     // What create would upload passes the app's shape checks.
-    expect(loadImage(cover, 'cover')).toMatchObject({ width: 720, height: 1440 });
+    expect(loadImage(cover, 'cover')).toMatchObject({ width: 1024, height: 2048 });
     expect(loadImage(avatar, 'avatar')).toMatchObject({ width: 512, height: 512 });
     expect(result.out).toContain('✓ 已把第 2 张写进');
   });

@@ -5,21 +5,21 @@ import { tr } from '../core/i18n.js';
 
 /**
  * A picture from disk, checked as the app checks it before upload: JPEG / PNG / WebP up to 20 MB
- * and 8192 px a side, and the shape the app crops to: the appearance 1:2 (720 × 1440 in the app),
- * the avatar 1:1 (512 × 512). The CLI does not crop or re-encode; it uploads the file as it is, so
- * crop it first.
+ * and 8192 px a side, and the shape the app crops to: the appearance and World cover 1:2
+ * (1024 × 2048 in the app), the avatar 1:1 (512 × 512). The CLI does not crop or re-encode; it
+ * uploads the file as it is, so crop it first.
  */
 
 export const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 export const MAX_SIDE = 8192;
-/** `worldCover`: a World's cover, 2:3 (720 × 1080 in the app), uploaded with purpose cover. */
-export const ASPECT = { cover: 0.5, avatar: 1, worldCover: 2 / 3 } as const;
+/** `worldCover`: a World's cover, 1:2 (1024 × 2048 in the app), uploaded with purpose cover. */
+export const ASPECT = { cover: 0.5, avatar: 1, worldCover: 0.5 } as const;
 export const RECOMMENDED = {
-  cover: '720×1440',
+  cover: '1024×2048',
   avatar: '512×512',
-  worldCover: '720×1080',
+  worldCover: '1024×2048',
 } as const;
-const RATIO = { cover: '1:2', avatar: '1:1', worldCover: '2:3' } as const;
+const RATIO = { cover: '1:2', avatar: '1:1', worldCover: '1:2' } as const;
 
 export type ImageKind = keyof typeof ASPECT;
 export type ImageMime = 'image/jpeg' | 'image/png' | 'image/webp';

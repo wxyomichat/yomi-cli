@@ -40,7 +40,7 @@ import { prepare, sniffMime } from './raster.js';
  * The request is frozen (body and `client_request_id`) before it goes, and only ever sent again
  * as it was frozen; a clear refusal charges nothing and is forgotten. A succeeded output is
  * downloaded from a freshly read address, kept as it is, and cropped around the centre into the
- * app's cover (1:2, 720×1440) and avatar (1:1, 512×512) JPEGs, ready for a character file.
+ * app's cover (1:2, 1024×2048) and avatar (1:1, 512×512) JPEGs, ready for a character file.
  *
  * Each request's record goes through: unknown (sent, no batch ID yet) → running (accepted, batch
  * ID kept) → settled (the batch reached the stop rule). As in the app, an unchanged repeat of an

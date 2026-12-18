@@ -81,7 +81,7 @@ export type LorebookContent = {
   stats: LorebookStat[];
   /** 1 public, 2 private. */
   visibility: number;
-  /** A local picture to upload as the cover (2:3) before sending; never sent itself. */
+  /** A local picture to upload as the cover (1:2) before sending; never sent itself. */
   coverFile?: string;
 };
 

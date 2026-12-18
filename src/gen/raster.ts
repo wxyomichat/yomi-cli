@@ -6,7 +6,7 @@ import { tr } from '../core/i18n.js';
 /**
  * Just enough raster work for generated media, in plain JavaScript (no native modules): read a
  * JPEG or PNG, crop it around the centre to an aspect ratio, scale it, and write a JPEG. The app
- * prepares pictures the same way: a cover is 720×1440 (1:2), an avatar 512×512, a video's first
+ * prepares pictures the same way: a cover is 1024×2048 (1:2), an avatar 512×512, a video's first
  * frame 720×1280 (9:16), all JPEG at quality 92. WebP and other formats are refused.
  */
 
@@ -200,7 +200,7 @@ export function encodeJpeg(image: Raster, quality = 92): Buffer {
 
 /** The app's preparations: the crop ratio and the output size. */
 export const PREPARED = {
-  cover: { ratio: 1 / 2, width: 720, height: 1440 },
+  cover: { ratio: 1 / 2, width: 1024, height: 2048 },
   avatar: { ratio: 1, width: 512, height: 512 },
   videoFrame: { ratio: 9 / 16, width: 720, height: 1280 },
 } as const;
